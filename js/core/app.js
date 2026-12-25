@@ -16,8 +16,11 @@
     profile: 'index.html#profile',
     signin: 'index.html#signin',
     signup: 'index.html#signup',
-    'reset-password': 'index.html#reset-password'
+    'reset-password': 'index.html#reset-password',
+    'forgot-password': 'index.html#forgot-password'
   };
+  const AUTH_VIEWS = ['signin', 'signup', 'reset-password', 'forgot-password'];
+  const Auth = window.MakanAuth || null;
 
   function loadJson(key, fallback) {
     try {
@@ -125,7 +128,7 @@
     qty: orderDraft.qty || 1,
     selectedAddons: new Set(orderDraft.addonIds || []),
     orders: loadInitialOrders(),
-    user: loadJson('mp_user', null)
+    user: Auth ? Auth.getValidSessionUser() : loadJson('mp_user', null)
   };
 
   function saveOrderDraft() {
@@ -199,7 +202,43 @@
     if (typeof viewHooks[name] === 'function') viewHooks[name]();
   }
 
+  // 'reset-password' is the in-profile "Change password" screen.
+  const PROTECTED_VIEWS = ['reset-password'];
+
+  // Swap and My Order (plus the order screen that feeds it) are for signed-in students only.
+  const STUDENT_VIEWS = ['swap', 'orders', 'order'];
+
+  function isStudent() {
+    return Boolean(state.user && state.user.role === 'Student');
+  }
+
+  function canAccessView(viewName) {
+    if (PROTECTED_VIEWS.includes(viewName) && !state.user) return false;
+    if (STUDENT_VIEWS.includes(viewName) && !isStudent()) return false;
+    return true;
+  }
+
+  // Show the Swap and My Order tabs only to signed-in students.
+  function updateNavVisibility() {
+    const show = isStudent();
+    document.querySelectorAll('.nav-tab').forEach((tab) => {
+      if (STUDENT_VIEWS.includes(tab.dataset.nav)) tab.hidden = !show;
+    });
+  }
+
   function navigate(viewName) {
+    updateNavVisibility();
+
+    if (!canAccessView(viewName)) {
+      if (!state.user) {
+        if (Auth) Auth.setPostLoginTarget(viewName);
+        viewName = 'signin';
+      } else {
+        showToast('Swap and My Order are available for student accounts only');
+        viewName = 'explore';
+      }
+    }
+
     if (['explore', 'swap', 'orders', 'profile'].includes(state.view) && viewName !== state.view) {
       saveSession('mp_prev_view', state.view);
       state.previousView = state.view;
@@ -207,7 +246,7 @@
 
     const targetEl = document.getElementById('view-' + viewName);
     if (targetEl) {
-      const isAuthView = ['signin', 'signup', 'reset-password'].includes(viewName);
+      const isAuthView = AUTH_VIEWS.includes(viewName);
       document.getElementById('app-shell')?.classList.toggle('auth-mode', isAuthView);
       state.view = viewName;
       document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
@@ -310,6 +349,7 @@
   });
 
   renderActivePassUI();
+  updateNavVisibility();
 
   function applyHashView() {
     const hashView = window.location.hash.replace('#', '').trim();
@@ -320,6 +360,42 @@
 
   window.addEventListener('hashchange', applyHashView);
   setTimeout(applyHashView, 0);
+
+  // Sign out and remove per-user data so the next person on this browser starts clean.
+  // Accounts (mp_users) and campus location (mp_location) are kept.
+  function logout() {
+    state.user = null;
+    if (Auth) Auth.clearSession();
+    else saveJson('mp_user', null);
+    ['mp_orders', 'mp_diet', 'mp_notif', 'mp_active_pass'].forEach((key) => saveJson(key, null));
+    saveSession('mp_order_draft', null);
+    state.orders = [];
+    state.editingOrderId = null;
+    state.selectedAddons.clear();
+    state.qty = 1;
+    renderActivePassUI();
+    updateNavVisibility();
+    refreshView('orders');
+    refreshView('profile');
+    refreshView('explore');
+  }
+
+  // Keep tabs in sync: login/logout and order changes made in another tab.
+  window.addEventListener('storage', (e) => {
+    if (e.key === null || e.key === 'mp_user' || e.key === 'mp_users') {
+      state.user = Auth ? Auth.getValidSessionUser() : loadJson('mp_user', null);
+      updateNavVisibility();
+      refreshView('profile');
+      refreshView('explore');
+      // Leave a screen this user can no longer open (navigate redirects).
+      if (!canAccessView(state.view)) navigate(state.view);
+    }
+    if (e.key === null || e.key === 'mp_orders' || e.key === 'mp_active_pass') {
+      state.orders = loadInitialOrders();
+      renderActivePassUI();
+      refreshView('orders');
+    }
+  });
 
   function startExpressiveLoader(container) {
     if (!container) return () => {};
@@ -422,6 +498,7 @@
     openOrderModal,
     closeOrderModal,
     closeSheetModal,
+    logout,
     startExpressiveLoader
   };
 })();

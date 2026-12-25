@@ -381,6 +381,10 @@ img {
   position: relative;
 }
 
+.nav-tab[hidden] {
+  display: none;
+}
+
 .nav-tab .material-symbols-outlined {
   font-size: 22px;
 }

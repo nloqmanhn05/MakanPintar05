@@ -151,3 +151,118 @@
 .profile-switch[aria-checked="true"] .profile-switch-knob {
   transform: translateX(20px);
 }
+
+/* Signed-Out Profile Gate */
+.profile-gate {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100%;
+  padding: 12px 4px 24px;
+}
+
+.profile-gate[hidden],
+#profile-signed-in[hidden] {
+  display: none;
+}
+
+.profile-gate-card {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  padding: 28px 22px 24px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.profile-gate-title {
+  font-size: 21px;
+  line-height: 27px;
+  font-weight: 800;
+  color: var(--text-charcoal);
+  letter-spacing: -0.015em;
+}
+
+.profile-gate-desc {
+  font-size: 13.5px;
+  line-height: 20px;
+  color: var(--text-muted);
+  margin-top: 8px;
+  max-width: 300px;
+}
+
+.profile-gate-perks {
+  list-style: none;
+  width: 100%;
+  padding: 4px 4px;
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+}
+
+.profile-gate-perks li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.profile-gate-perks .material-symbols-outlined {
+  font-size: 18px;
+  color: var(--brand);
+  flex-shrink: 0;
+}
+
+.profile-gate-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.profile-gate-btn {
+  width: 100%;
+  height: 48px;
+  border-radius: var(--radius-lg);
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background 0.15s ease, transform 0.12s ease, border-color 0.15s ease;
+}
+
+.profile-gate-btn:active {
+  transform: scale(0.98);
+}
+
+.profile-gate-btn--primary {
+  background: var(--brand);
+  color: #fff;
+}
+
+.profile-gate-btn--primary:hover {
+  background: var(--brand-hover);
+}
+
+.profile-gate-btn--primary .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.profile-gate-btn--secondary {
+  background: var(--brand-surface);
+  color: var(--secondary-text);
+  border: 1px solid rgba(0, 177, 79, 0.25);
+}
+
+.profile-gate-btn--secondary:hover {
+  background: var(--brand-light);
+}

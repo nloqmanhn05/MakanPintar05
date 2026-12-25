@@ -1,5 +1,7 @@
 /* ==========================================================================
-   MakanPintar — Shared Auth Shell & Form Controller (signin.html & signup.html)
+   MakanPintar — Auth Form Controller
+   Sign in, sign up, change password (signed in), forgot password (simulated).
+   Client-only demo: see docs/auth.md for limits. Requires js/core/auth-store.js.
    Pure Vanilla JS
    ========================================================================== */
 
@@ -7,8 +9,12 @@
   'use strict';
 
   const App = window.MakanApp || null;
-  const STORAGE_USERS = 'mp_users';
-  const STORAGE_SESSION = 'mp_user';
+  const Auth = window.MakanAuth;
+  if (!Auth) return;
+
+  const RESET_CODE_KEY = 'mp_reset_code';
+  const RESET_CODE_MAX_ATTEMPTS = 5;
+  const MIN_PASS = Auth.MIN_PASSWORD_LENGTH;
 
   let toastTimer = null;
 
@@ -25,28 +31,10 @@
     toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
   }
 
-  function loadUsers() {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_USERS) || '[]');
-    } catch {
-      return [];
-    }
-  }
-
-  function saveUsers(users) {
-    try {
-      localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
-    } catch {
-      // Ignore storage quota errors
-    }
-  }
-
-  function saveSession(user) {
-    try {
-      localStorage.setItem(STORAGE_SESSION, JSON.stringify(user));
-    } catch {
-      // Ignore storage quota errors
-    }
+  // Go to an in-app view (single page) or a standalone page.
+  function go(viewName, standaloneUrl) {
+    if (App) App.navigate(viewName);
+    else window.location.href = standaloneUrl;
   }
 
   function bindPasswordToggles() {
@@ -60,6 +48,138 @@
         icon.textContent = showing ? 'visibility_off' : 'visibility';
       });
     });
+  }
+
+  function initRoleSelectors() {
+    const ROLE_ICONS = {
+      Student: 'school',
+      Vendor: 'storefront',
+      Admin: 'admin_panel_settings'
+    };
+
+    const dropdowns = [];
+
+    function closeAll(except = null) {
+      dropdowns.forEach((d) => {
+        if (d.root !== except) d.setOpen(false);
+      });
+    }
+
+    ['signin-role', 'signup-role'].forEach((id) => {
+      const selectEl = document.getElementById(id);
+      if (!selectEl) return;
+      const pillWrap = selectEl.closest('.input-pill');
+      if (!pillWrap || pillWrap.dataset.roleEnhanced) return;
+      pillWrap.dataset.roleEnhanced = 'true';
+      pillWrap.classList.add('is-enhanced');
+
+      const root = document.createElement('div');
+      root.className = 'role-dropdown';
+
+      const trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.className = 'role-trigger';
+      trigger.setAttribute('aria-haspopup', 'listbox');
+      trigger.setAttribute('aria-expanded', 'false');
+
+      const triggerLeft = document.createElement('span');
+      triggerLeft.className = 'role-trigger-left';
+
+      const triggerIcon = document.createElement('span');
+      triggerIcon.className = 'material-symbols-outlined role-trigger-icon';
+      triggerIcon.setAttribute('aria-hidden', 'true');
+
+      const triggerLabel = document.createElement('span');
+      triggerLeft.append(triggerIcon, triggerLabel);
+
+      const chevron = document.createElement('span');
+      chevron.className = 'material-symbols-outlined role-trigger-chevron';
+      chevron.setAttribute('aria-hidden', 'true');
+      chevron.textContent = 'expand_more';
+
+      trigger.append(triggerLeft, chevron);
+
+      const menu = document.createElement('div');
+      menu.className = 'role-menu';
+      menu.setAttribute('role', 'listbox');
+      menu.hidden = true;
+
+      const items = Array.from(selectEl.options).map((opt) => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'role-item';
+        item.setAttribute('role', 'option');
+        item.dataset.roleValue = opt.value;
+
+        const left = document.createElement('span');
+        left.className = 'role-item-left';
+
+        const icon = document.createElement('span');
+        icon.className = 'material-symbols-outlined role-item-icon';
+        icon.setAttribute('aria-hidden', 'true');
+        icon.textContent = ROLE_ICONS[opt.value] || 'badge';
+
+        const text = document.createElement('span');
+        text.textContent = opt.textContent;
+        left.append(icon, text);
+
+        const check = document.createElement('span');
+        check.className = 'material-symbols-outlined role-item-check';
+        check.setAttribute('aria-hidden', 'true');
+        check.textContent = 'check_circle';
+
+        item.append(left, check);
+        item.addEventListener('click', () => {
+          selectEl.value = opt.value;
+          selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+          setOpen(false);
+        });
+        menu.appendChild(item);
+        return item;
+      });
+
+      function setOpen(open) {
+        root.classList.toggle('is-open', open);
+        menu.hidden = !open;
+        trigger.setAttribute('aria-expanded', String(open));
+      }
+
+      function sync() {
+        const selectedOpt = selectEl.options[selectEl.selectedIndex] || selectEl.options[0];
+        const val = selectedOpt ? selectedOpt.value : 'Student';
+        triggerIcon.textContent = ROLE_ICONS[val] || 'badge';
+        triggerLabel.textContent = selectedOpt ? selectedOpt.textContent : val;
+        items.forEach((item) => {
+          const active = item.dataset.roleValue === selectEl.value;
+          item.classList.toggle('is-active', active);
+          item.setAttribute('aria-selected', String(active));
+        });
+      }
+
+      trigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const opening = menu.hidden;
+        closeAll(root);
+        setOpen(opening);
+      });
+
+      selectEl.addEventListener('change', sync);
+      selectEl.form?.addEventListener('reset', () => setTimeout(sync, 0));
+
+      root.append(trigger, menu);
+      pillWrap.after(root);
+      dropdowns.push({ root, setOpen });
+      sync();
+    });
+
+    if (dropdowns.length > 0) {
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.role-dropdown')) closeAll();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeAll();
+      });
+    }
   }
 
   function showError(errBox, message, field) {
@@ -76,6 +196,13 @@
     fields.forEach((f) => f && f.removeAttribute('aria-invalid'));
   }
 
+  function toFriendlyError(err) {
+    return err && err.message ? err.message : 'Something went wrong. Please try again.';
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Sign in                                                            */
+  /* ------------------------------------------------------------------ */
   function initSignIn() {
     const form = document.getElementById('signin-form');
     if (!form) return;
@@ -88,20 +215,42 @@
     const btnText = document.getElementById('signin-btn-text');
     const btnIcon = submitBtn.querySelector('.material-symbols-outlined');
 
+    function resetButton() {
+      submitBtn.disabled = false;
+      btnText.textContent = 'Sign In';
+      if (btnIcon) btnIcon.textContent = 'arrow_forward';
+    }
+
+    function showNoAccountError(email) {
+      showError(errBox, 'No account found for ' + email + '. ', emailInput);
+      const link = document.createElement('a');
+      link.className = 'text-link-green';
+      link.textContent = 'Sign up?';
+      if (App) {
+        link.href = '#signup';
+        link.dataset.nav = 'signup';
+      } else {
+        link.href = 'signup.html';
+      }
+      errBox.appendChild(link);
+    }
+
     [emailInput, passInput].forEach((el) => {
       el.addEventListener('input', () => clearErrors(errBox, [emailInput, passInput]));
     });
 
     document.getElementById('btn-campus-id').addEventListener('click', () => {
       clearErrors(errBox, [emailInput, passInput]);
-      emailInput.value = 'amir.hakim@student.upnm.edu.my';
-      passInput.value = 'campus123';
-      roleSelect.value = 'Student';
+      emailInput.value = Auth.DEMO_ACCOUNT.email;
+      passInput.value = Auth.DEMO_ACCOUNT.password;
+      roleSelect.value = Auth.DEMO_ACCOUNT.role;
+      roleSelect.dispatchEvent(new Event('change', { bubbles: true }));
       showToast('Campus ID filled — tap Sign In to continue');
       emailInput.focus();
     });
 
     document.getElementById('btn-signin-back')?.addEventListener('click', () => {
+      Auth.clearPostLoginTarget();
       if (App) {
         App.navigate(App.state.previousView || 'explore');
       } else {
@@ -109,67 +258,67 @@
       }
     });
 
-    document.getElementById('btn-forgot-password')?.addEventListener('click', (e) => {
-      if (App) {
-        e.preventDefault();
-        App.navigate('reset-password');
-      } else if (e.currentTarget.tagName === 'BUTTON') {
-        window.location.href = 'reset-password.html';
-      }
-    });
-
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       clearErrors(errBox, [emailInput, passInput]);
 
       const email = emailInput.value.trim().toLowerCase();
       const password = passInput.value;
-      const role = roleSelect.value;
-
-      const users = loadUsers();
-      const existing = users.find((u) => u.email === email);
-
-      if (existing && existing.password !== password) {
-        showError(errBox, 'Incorrect password for ' + email + '.', passInput);
-        return;
-      }
 
       submitBtn.disabled = true;
       btnText.textContent = 'Signing in...';
       if (btnIcon) btnIcon.textContent = 'hourglass_top';
 
-      setTimeout(() => {
-        const fallbackName = email
-          .split('@')[0]
-          .replace(/[._]/g, ' ')
-          .replace(/\b\w/g, (c) => c.toUpperCase());
+      try {
+        await window.MakanAuthReady;
+        const existing = Auth.findUser(email);
 
-        const sessionUser = existing
-          ? { name: existing.name, email: existing.email, role: existing.role }
-          : { name: fallbackName || 'Student', email, role };
+        if (!existing) {
+          resetButton();
+          showNoAccountError(email);
+          return;
+        }
 
-        saveSession(sessionUser);
+        const ok = await Auth.verifyPassword(existing, password);
+        if (!ok) {
+          resetButton();
+          showError(errBox, 'Incorrect password for ' + email + '.', passInput);
+          return;
+        }
+
+        // Upgrade a legacy plain-text account to a salted hash.
+        if (!existing.hash) await Auth.setPassword(existing.email, password);
+
+        const sessionUser = { name: existing.name, email: existing.email, role: existing.role };
+        Auth.saveSession(sessionUser);
         if (App) App.state.user = sessionUser;
-        btnText.textContent = 'Welcome back!';
-        if (btnIcon) btnIcon.textContent = 'check_circle';
+      } catch (err) {
+        resetButton();
+        showError(errBox, toFriendlyError(err));
+        return;
+      }
 
-        setTimeout(() => {
-          if (App) {
-            form.reset();
-            submitBtn.disabled = false;
-            btnText.textContent = 'Sign In';
-            if (btnIcon) btnIcon.textContent = 'arrow_forward';
-            App.refreshView('explore');
-            App.refreshView('profile');
-            App.navigate(App.state.previousView || 'explore');
-          } else {
-            window.location.href = 'index.html';
-          }
-        }, 350);
-      }, 500);
+      btnText.textContent = 'Welcome back!';
+      if (btnIcon) btnIcon.textContent = 'check_circle';
+
+      setTimeout(() => {
+        if (App) {
+          form.reset();
+          resetButton();
+          App.refreshView('explore');
+          App.refreshView('profile');
+          App.navigate(Auth.consumePostLoginTarget(App.state.previousView || 'explore'));
+        } else {
+          Auth.clearPostLoginTarget();
+          window.location.href = 'index.html';
+        }
+      }, 350);
     });
   }
 
+  /* ------------------------------------------------------------------ */
+  /* Sign up                                                            */
+  /* ------------------------------------------------------------------ */
   function initSignUp() {
     const form = document.getElementById('signup-form');
     if (!form) return;
@@ -182,16 +331,15 @@
     const errBox = document.getElementById('signup-error');
     const submitBtn = document.getElementById('btn-signup-submit');
     const btnText = document.getElementById('signup-btn-text');
+    const fields = [nameInput, emailInput, passInput, confirmInput];
 
     [nameInput, emailInput, passInput, confirmInput].forEach((el) => {
-      el.addEventListener('input', () =>
-        clearErrors(errBox, [nameInput, emailInput, passInput, confirmInput])
-      );
+      el.addEventListener('input', () => clearErrors(errBox, fields));
     });
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      clearErrors(errBox, [nameInput, emailInput, passInput, confirmInput]);
+      clearErrors(errBox, fields);
 
       const name = nameInput.value.trim();
       const email = emailInput.value.trim().toLowerCase();
@@ -203,13 +351,17 @@
         return;
       }
 
+      if (password.length < MIN_PASS) {
+        showError(errBox, 'Password must be at least ' + MIN_PASS + ' characters.', passInput);
+        return;
+      }
+
       if (password !== confirmInput.value) {
         showError(errBox, 'Passwords do not match. Please try again.', confirmInput);
         return;
       }
 
-      const users = loadUsers();
-      if (users.some((u) => u.email === email)) {
+      if (Auth.findUser(email)) {
         showError(
           errBox,
           'An account with this university email already exists. Please sign in.',
@@ -221,34 +373,52 @@
       submitBtn.disabled = true;
       btnText.textContent = 'Creating account...';
 
-      users.push({ name, email, role, password });
+      let sessionUser;
+      try {
+        const creds = await Auth.createCredentials(password);
+        const users = Auth.loadUsers();
+        users.push({ name, email, role, salt: creds.salt, hash: creds.hash });
+        Auth.saveUsers(users);
+        sessionUser = { name, email, role };
+        Auth.saveSession(sessionUser);
+        if (App) App.state.user = sessionUser;
+      } catch (err) {
+        submitBtn.disabled = false;
+        btnText.textContent = 'Create Account';
+        showError(errBox, toFriendlyError(err));
+        return;
+      }
+
+      btnText.textContent = 'Welcome to MakanPintar!';
 
       setTimeout(() => {
-        saveUsers(users);
-        const sessionUser = { name, email, role };
-        saveSession(sessionUser);
-        if (App) App.state.user = sessionUser;
-        btnText.textContent = 'Welcome to MakanPintar!';
-
-        setTimeout(() => {
-          if (App) {
-            form.reset();
-            submitBtn.disabled = false;
-            btnText.textContent = 'Create Account';
-            App.refreshView('explore');
-            App.refreshView('profile');
-            App.navigate('explore');
-          } else {
-            window.location.href = 'index.html';
-          }
-        }, 400);
-      }, 500);
+        if (App) {
+          form.reset();
+          submitBtn.disabled = false;
+          btnText.textContent = 'Create Account';
+          App.refreshView('explore');
+          App.refreshView('profile');
+          App.navigate(Auth.consumePostLoginTarget('explore'));
+        } else {
+          Auth.clearPostLoginTarget();
+          window.location.href = 'index.html';
+        }
+      }, 400);
     });
   }
 
-  function initResetPassword() {
+  /* ------------------------------------------------------------------ */
+  /* Change password (signed-in users; view id: reset-password)         */
+  /* ------------------------------------------------------------------ */
+  function initChangePassword() {
     const form = document.getElementById('reset-form');
     if (!form) return;
+
+    // Standalone page: nobody signed in means nothing to change.
+    if (!App && !Auth.isValidSession()) {
+      window.location.href = 'signin.html';
+      return;
+    }
 
     const currentInput = document.getElementById('reset-current');
     const newInput = document.getElementById('reset-new');
@@ -257,28 +427,39 @@
     const submitBtn = document.getElementById('btn-reset-submit');
     const btnText = document.getElementById('reset-btn-text');
     const btnIcon = submitBtn.querySelector('.material-symbols-outlined');
+    const fields = [currentInput, newInput, confirmInput];
 
-    [currentInput, newInput, confirmInput].forEach((el) => {
-      el.addEventListener('input', () =>
-        clearErrors(errBox, [currentInput, newInput, confirmInput])
-      );
+    function resetButton() {
+      submitBtn.disabled = false;
+      btnText.textContent = 'Change Password';
+      if (btnIcon) btnIcon.textContent = 'arrow_forward';
+    }
+
+    fields.forEach((el) => {
+      el.addEventListener('input', () => clearErrors(errBox, fields));
     });
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      clearErrors(errBox, [currentInput, newInput, confirmInput]);
+      clearErrors(errBox, fields);
 
       const currentPass = currentInput.value;
       const newPass = newInput.value;
       const confirmPass = confirmInput.value;
+
+      const session = Auth.getValidSessionUser();
+      if (!session) {
+        showError(errBox, 'Please sign in to change your password.');
+        return;
+      }
 
       if (!currentPass) {
         showError(errBox, 'Please enter your current password.', currentInput);
         return;
       }
 
-      if (newPass.length < 8) {
-        showError(errBox, 'Password must be at least 8 characters.', newInput);
+      if (newPass.length < MIN_PASS) {
+        showError(errBox, 'Password must be at least ' + MIN_PASS + ' characters.', newInput);
         return;
       }
 
@@ -287,49 +468,207 @@
         return;
       }
 
-      let sessionUser = null;
-      try {
-        sessionUser = JSON.parse(localStorage.getItem(STORAGE_SESSION) || 'null');
-      } catch {}
-
-      const users = loadUsers();
-      if (sessionUser && sessionUser.email) {
-        const idx = users.findIndex((u) => u.email === sessionUser.email.toLowerCase());
-        if (idx !== -1) {
-          if (users[idx].password && users[idx].password !== currentPass) {
-            showError(errBox, 'Current password is incorrect.', currentInput);
-            return;
-          }
-          users[idx].password = newPass;
-          saveUsers(users);
-        }
+      if (newPass === currentPass) {
+        showError(errBox, 'New password must be different from the current one.', newInput);
+        return;
       }
 
       submitBtn.disabled = true;
       btnText.textContent = 'Updating...';
       if (btnIcon) btnIcon.textContent = 'hourglass_top';
 
+      try {
+        const account = Auth.findUser(session.email);
+        if (!account || !(await Auth.verifyPassword(account, currentPass))) {
+          resetButton();
+          showError(errBox, 'Current password is incorrect.', currentInput);
+          return;
+        }
+        const updated = await Auth.setPassword(account.email, newPass);
+        if (!updated) {
+          resetButton();
+          showError(errBox, 'Could not update your password. Please sign in again.');
+          return;
+        }
+      } catch (err) {
+        resetButton();
+        showError(errBox, toFriendlyError(err));
+        return;
+      }
+
+      btnText.textContent = 'Password updated!';
+      if (btnIcon) btnIcon.textContent = 'check_circle';
+      showToast('Password updated!');
+
       setTimeout(() => {
-        btnText.textContent = 'Password updated!';
-        if (btnIcon) btnIcon.textContent = 'check_circle';
-        showToast('Password updated! Please sign in.');
-        setTimeout(() => {
-          if (App) {
-            form.reset();
-            submitBtn.disabled = false;
-            btnText.textContent = 'Reset Password';
-            if (btnIcon) btnIcon.textContent = 'arrow_forward';
-            App.navigate('signin');
-          } else {
-            window.location.href = 'signin.html';
-          }
-        }, 650);
-      }, 450);
+        form.reset();
+        resetButton();
+        go('profile', 'index.html#profile');
+      }, 650);
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Forgot password (simulated: NO real email is sent)                 */
+  /* ------------------------------------------------------------------ */
+  function loadResetCode() {
+    try {
+      return JSON.parse(sessionStorage.getItem(RESET_CODE_KEY) || 'null');
+    } catch {
+      return null;
+    }
+  }
+
+  function saveResetCode(data) {
+    try {
+      if (data === null) sessionStorage.removeItem(RESET_CODE_KEY);
+      else sessionStorage.setItem(RESET_CODE_KEY, JSON.stringify(data));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function generateCode() {
+    const buf = new Uint32Array(1);
+    crypto.getRandomValues(buf);
+    return String(100000 + (buf[0] % 900000));
+  }
+
+  function initForgotPassword() {
+    const emailForm = document.getElementById('forgot-email-form');
+    const resetForm = document.getElementById('forgot-reset-form');
+    if (!emailForm || !resetForm) return;
+
+    const emailInput = document.getElementById('forgot-email');
+    const emailErr = document.getElementById('forgot-email-error');
+    const codeInput = document.getElementById('forgot-code');
+    const newInput = document.getElementById('forgot-new');
+    const confirmInput = document.getElementById('forgot-confirm');
+    const resetErr = document.getElementById('forgot-reset-error');
+    const demoBanner = document.getElementById('forgot-demo-code');
+    const stepEmail = document.getElementById('forgot-step-email');
+    const stepReset = document.getElementById('forgot-step-reset');
+    const resetFields = [codeInput, newInput, confirmInput];
+    const resetSubmit = document.getElementById('btn-forgot-submit');
+    const resetBtnText = document.getElementById('forgot-btn-text');
+
+    function showStep(step) {
+      stepEmail.hidden = step !== 'email';
+      stepReset.hidden = step !== 'reset';
+    }
+
+    function backToEmailStep() {
+      saveResetCode(null);
+      emailForm.reset();
+      resetForm.reset();
+      clearErrors(emailErr, [emailInput]);
+      clearErrors(resetErr, resetFields);
+      showStep('email');
+    }
+
+    emailInput.addEventListener('input', () => clearErrors(emailErr, [emailInput]));
+    resetFields.forEach((el) => {
+      el.addEventListener('input', () => clearErrors(resetErr, resetFields));
+    });
+
+    document.getElementById('btn-forgot-change-email')?.addEventListener('click', backToEmailStep);
+    if (App) App.register('forgot-password', backToEmailStep);
+
+    emailForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearErrors(emailErr, [emailInput]);
+
+      const email = emailInput.value.trim().toLowerCase();
+      if (!email) {
+        showError(emailErr, 'Please enter your university email.', emailInput);
+        return;
+      }
+
+      // Same response for known and unknown emails, so it does not reveal accounts.
+      const code = generateCode();
+      saveResetCode({
+        email,
+        code,
+        attempts: 0
+      });
+      demoBanner.textContent = 'Demo: email not sent. Your code is ' + code + '.';
+      showToast('Demo: email not sent. Code: ' + code);
+      showStep('reset');
+      codeInput.focus();
+    });
+
+    resetForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearErrors(resetErr, resetFields);
+
+      const saved = loadResetCode();
+      const code = codeInput.value.trim();
+      const newPass = newInput.value;
+      const confirmPass = confirmInput.value;
+
+      if (!saved) {
+        showError(resetErr, 'No reset code found. Please request a new one.');
+        return;
+      }
+
+      if (saved.attempts >= RESET_CODE_MAX_ATTEMPTS) {
+        saveResetCode(null);
+        showError(resetErr, 'Too many incorrect attempts. Please request a new code.');
+        return;
+      }
+
+      if (code !== saved.code) {
+        saved.attempts += 1;
+        saveResetCode(saved);
+        showError(resetErr, 'Incorrect code. Please try again.', codeInput);
+        return;
+      }
+
+      if (newPass.length < MIN_PASS) {
+        showError(resetErr, 'Password must be at least ' + MIN_PASS + ' characters.', newInput);
+        return;
+      }
+
+      if (newPass !== confirmPass) {
+        showError(resetErr, 'Passwords do not match. Please try again.', confirmInput);
+        return;
+      }
+
+      resetSubmit.disabled = true;
+      resetBtnText.textContent = 'Updating...';
+
+      try {
+        // Unknown emails end here with a generic message.
+        const updated = await Auth.setPassword(saved.email, newPass);
+        if (!updated) {
+          saveResetCode(null);
+          resetSubmit.disabled = false;
+          resetBtnText.textContent = 'Reset Password';
+          showError(resetErr, 'No account found for ' + saved.email + '. Please check the email or sign up.');
+          return;
+        }
+      } catch (err) {
+        resetSubmit.disabled = false;
+        resetBtnText.textContent = 'Reset Password';
+        showError(resetErr, toFriendlyError(err));
+        return;
+      }
+
+      saveResetCode(null);
+      showToast('Password updated! Please sign in.');
+      setTimeout(() => {
+        resetSubmit.disabled = false;
+        resetBtnText.textContent = 'Reset Password';
+        backToEmailStep();
+        go('signin', 'signin.html');
+      }, 650);
     });
   }
 
   if (!App) bindPasswordToggles();
+  initRoleSelectors();
   initSignIn();
   initSignUp();
-  initResetPassword();
+  initChangePassword();
+  initForgotPassword();
 })();

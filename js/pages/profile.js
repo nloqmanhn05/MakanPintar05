@@ -9,6 +9,7 @@
   if (!App || !document.getElementById('view-profile')) return;
 
   const { DATA, state, saveJson, escapeHtml, showToast, navigate, closeSheetModal } = App;
+  const Auth = window.MakanAuth || null;
 
   const DIETARY_OPTIONS = ['Halal', 'Balanced', 'Vegetarian', 'High Protein', 'No Restrictions'];
 
@@ -19,6 +20,14 @@
   }
 
   function renderProfile() {
+    const signedInEl = document.getElementById('profile-signed-in');
+    const signedOutEl = document.getElementById('profile-signed-out');
+    const isSignedIn = Boolean(state.user);
+
+    if (signedInEl) signedInEl.hidden = !isSignedIn;
+    if (signedOutEl) signedOutEl.hidden = isSignedIn;
+    if (!isSignedIn) return;
+
     const initialsEl = document.getElementById('profile-initials');
     const nameEl = document.getElementById('profile-name');
     const emailEl = document.getElementById('profile-email');
@@ -28,11 +37,7 @@
     const logoutLabelEl = document.getElementById('profile-logout-label');
     const notifBtn = document.getElementById('notif-toggle');
 
-    const user = state.user || {
-      name: 'Aiman Hakim',
-      email: 'aiman.hakim@student.edu.my',
-      role: 'Student'
-    };
+    const user = state.user;
 
     if (initialsEl) initialsEl.textContent = getInitials(user.name);
     if (nameEl) nameEl.textContent = user.name;
@@ -44,7 +49,7 @@
     if (dietEl) dietEl.textContent = diet;
 
     if (logoutLabelEl) {
-      logoutLabelEl.textContent = state.user ? 'Log Out' : 'Sign In';
+      logoutLabelEl.textContent = 'Log Out';
     }
 
     if (notifBtn) {
@@ -133,16 +138,26 @@
     showToast('Need help? Visit Student Affairs or email support@makanpintar.edu.my');
   });
 
+  document.getElementById('btn-profile-password')?.addEventListener('click', () => {
+    navigate('reset-password');
+  });
+
+  document.getElementById('btn-profile-signin')?.addEventListener('click', () => {
+    if (Auth) Auth.setPostLoginTarget('profile');
+    navigate('signin');
+  });
+
+  document.getElementById('btn-profile-signup')?.addEventListener('click', () => {
+    if (Auth) Auth.setPostLoginTarget('profile');
+    navigate('signup');
+  });
+
   document.getElementById('btn-profile-logout')?.addEventListener('click', () => {
     if (state.user) {
-      state.user = null;
-      saveJson('mp_user', null);
-      renderProfile();
+      App.logout();
       showToast('Logged out');
-      setTimeout(() => {
-        navigate('signin');
-      }, 350);
     } else {
+      if (Auth) Auth.setPostLoginTarget('profile');
       navigate('signin');
     }
   });

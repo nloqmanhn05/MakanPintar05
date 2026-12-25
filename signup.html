@@ -53,7 +53,7 @@
                 <div class="input-pill">
                   <span class="material-symbols-outlined lead-icon muted">mail</span>
                   <input type="email" id="signup-email" name="email" autocomplete="username" spellcheck="false"
-                    enterkeyhint="next" placeholder="student@university.edu.my" required>
+                    enterkeyhint="next" placeholder="Enter your email" required>
                 </div>
               </div>
 
@@ -75,7 +75,7 @@
                 <div class="input-pill">
                   <span class="material-symbols-outlined lead-icon muted">lock</span>
                   <input type="password" id="signup-password" name="password" autocomplete="new-password"
-                    enterkeyhint="next" placeholder="Create a password" minlength="6" required>
+                    enterkeyhint="next" placeholder="Create a password" minlength="8" required>
                   <button type="button" class="eye-btn" data-toggle-pass="signup-password"
                     aria-label="Toggle password visibility">
                     <span class="material-symbols-outlined">visibility_off</span>
@@ -88,7 +88,7 @@
                 <div class="input-pill">
                   <span class="material-symbols-outlined lead-icon muted">lock</span>
                   <input type="password" id="signup-confirm" name="confirm_password" autocomplete="new-password"
-                    enterkeyhint="done" placeholder="Confirm your password" minlength="6" required>
+                    enterkeyhint="done" placeholder="Confirm your password" minlength="8" required>
                   <button type="button" class="eye-btn" data-toggle-pass="signup-confirm"
                     aria-label="Toggle confirm password visibility">
                     <span class="material-symbols-outlined">visibility_off</span>
@@ -116,6 +116,7 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </div>
 
+  <script src="js/core/auth-store.js"></script>
   <script src="js/pages/auth.js"></script>
 </body>
 

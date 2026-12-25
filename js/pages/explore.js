@@ -152,8 +152,7 @@
       navigate('orders');
     });
     document.getElementById('btn-sheet-signout')?.addEventListener('click', () => {
-      state.user = null;
-      saveJson('mp_user', null);
+      App.logout();
       updateProfileDot();
       closeSheetModal();
       showToast('Signed out of MakanPintar');

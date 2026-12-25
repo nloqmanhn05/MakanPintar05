@@ -23,7 +23,7 @@
 
 .swap-filter-grid {
   display: grid;
-  grid-template-columns: 1.45fr 1fr;
+  grid-template-columns: 1fr;
   gap: 10px;
 }
 
