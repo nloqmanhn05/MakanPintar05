@@ -83,7 +83,7 @@ These accounts are also available as one-tap buttons on the sign-in page.
 
 | Role | Email | Password | Lands on |
 | :-- | :-- | :-- | :-- |
-| **Student** | `amir.hakim@student.upnm.edu.my` | `campus123 ( the password is wrong , use forgot password to experinece the function` | `index.html` |
+| **Student** | `amir.hakim@student.upnm.edu.my` | `campus123 ( the password is wrong , use forgot password to experinece the function)` | `index.html` |
 | **Vendor** | `vendor@makanpintar.my` | `vendor1234` | `vendor.html` |
 | **Admin** | `admin@makanpintar.my` | `admin1234` | `admin.html` |
 
