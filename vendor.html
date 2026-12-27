@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Vendor MakanPintar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/auth.css">
+  <link rel="stylesheet" href="css/profile.css">
+  <link rel="stylesheet" href="css/console.css">
+  <link rel="stylesheet" href="css/vendor.css">
+  <link rel="stylesheet" href="css/calendar.css">
+</head>
+
+<body>
+  <div class="app-shell" id="app-shell">
+
+    <!-- ==================== ORDERS ==================== -->
+    <section class="view" id="view-orders" aria-label="Incoming orders">
+      <header class="top-header">
+        <span class="header-spacer" aria-hidden="true"></span>
+        <div class="console-header-text">
+          <h1 class="header-title">Orders</h1>
+          <span class="console-header-sub" id="vendor-orders-sub">Your stall</span>
+        </div>
+        <span class="header-spacer" aria-hidden="true"></span>
+      </header>
+      <main class="view-main" id="vendor-orders-body"></main>
+    </section>
+
+    <!-- ==================== MENU ==================== -->
+    <section class="view" id="view-menu" aria-label="Menu">
+      <header class="top-header">
+        <span class="header-spacer" aria-hidden="true"></span>
+        <div class="console-header-text">
+          <h1 class="header-title">Menu</h1>
+          <span class="console-header-sub" id="vendor-menu-sub">What students can order</span>
+        </div>
+        <button type="button" class="circle-btn eco-btn" id="btn-menu-add" aria-label="Add menu item" hidden>
+          <span class="material-symbols-outlined">add</span>
+        </button>
+        <span class="header-spacer" aria-hidden="true" id="menu-add-spacer"></span>
+      </header>
+      <main class="view-main" id="vendor-menu-body"></main>
+    </section>
+
+    <!-- ==================== STALL ==================== -->
+    <section class="view" id="view-stall" aria-label="My stall">
+      <header class="top-header">
+        <span class="header-spacer" aria-hidden="true"></span>
+        <h1 class="header-title">My Stall</h1>
+        <span class="header-spacer" aria-hidden="true"></span>
+      </header>
+      <main class="view-main" id="vendor-stall-body"></main>
+    </section>
+
+    <!-- ==================== PROFILE ==================== -->
+    <section class="view" id="view-profile" aria-label="Profile">
+      <header class="top-header">
+        <span class="header-spacer" aria-hidden="true"></span>
+        <h1 class="header-title">Profile</h1>
+        <span class="header-spacer" aria-hidden="true"></span>
+      </header>
+      <main class="view-main">
+        <div class="profile-header-open">
+          <div class="profile-initials-circle" id="profile-initials">--</div>
+          <h2 class="profile-name" id="profile-name"></h2>
+          <p class="profile-email" id="profile-email"></p>
+          <span class="profile-role-pill" id="profile-role">Vendor</span>
+        </div>
+        <div id="profile-vendor-stall"></div>
+        <div class="profile-list">
+          <button type="button" class="profile-row" id="btn-edit-name">
+            <div class="profile-row-left">
+              <span class="material-symbols-outlined">badge</span>
+              <span class="profile-row-label">Edit Name</span>
+            </div>
+            <span class="material-symbols-outlined profile-chevron">chevron_right</span>
+          </button>
+          <button type="button" class="profile-row" id="btn-edit-stall">
+            <div class="profile-row-left">
+              <span class="material-symbols-outlined">storefront</span>
+              <span class="profile-row-label" id="btn-edit-stall-label">Edit Stall Details</span>
+            </div>
+            <span class="material-symbols-outlined profile-chevron">chevron_right</span>
+          </button>
+          <a class="profile-row" href="reset-password.html">
+            <div class="profile-row-left">
+              <span class="material-symbols-outlined">lock</span>
+              <span class="profile-row-label">Change Password</span>
+            </div>
+            <span class="material-symbols-outlined profile-chevron">chevron_right</span>
+          </a>
+          <button type="button" class="profile-row" id="btn-profile-help">
+            <div class="profile-row-left">
+              <span class="material-symbols-outlined">forum</span>
+              <span class="profile-row-label">Help &amp; Support</span>
+            </div>
+            <span class="material-symbols-outlined profile-chevron">chevron_right</span>
+          </button>
+          <button type="button" class="profile-row profile-row--danger" data-logout>
+            <div class="profile-row-left">
+              <span class="material-symbols-outlined">logout</span>
+              <span class="profile-row-label">Log Out</span>
+            </div>
+          </button>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== BOTTOM NAV ==================== -->
+    <nav class="bottom-nav" aria-label="Vendor navigation">
+      <div class="bottom-nav-inner">
+        <a class="nav-tab" href="vendor-dashboard.html" id="nav-dashboard-link">
+          <span class="material-symbols-outlined">monitoring</span>
+          <span>Dashboard</span>
+        </a>
+        <button type="button" class="nav-tab" data-nav="orders">
+          <span class="material-symbols-outlined">receipt_long</span>
+          <span class="nav-badge" id="nav-orders-badge">0</span>
+          <span>Orders</span>
+        </button>
+        <button type="button" class="nav-tab" data-nav="menu">
+          <span class="material-symbols-outlined">restaurant_menu</span>
+          <span>Menu</span>
+        </button>
+        <button type="button" class="nav-tab" data-nav="stall">
+          <span class="material-symbols-outlined">storefront</span>
+          <span>Stall</span>
+        </button>
+        <button type="button" class="nav-tab" data-nav="profile">
+          <span class="material-symbols-outlined">person</span>
+          <span>Profile</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ==================== BOTTOM SHEET ==================== -->
+    <div class="modal-backdrop" id="sheet-modal" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div class="modal-sheet">
+        <div class="sheet-handle"></div>
+        <h3 class="modal-title" id="sheet-title" style="font-size:18px;"></h3>
+        <p class="modal-desc" id="sheet-subtitle"></p>
+        <div class="sheet-list" id="sheet-list"></div>
+        <div class="modal-actions">
+          <button type="button" class="modal-btn-secondary" id="btn-sheet-close">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="js/core/data.js"></script>
+  <script src="js/core/auth-store.js"></script>
+  <script src="js/core/demo-data.js"></script>
+  <script src="js/core/store.js"></script>
+  <script src="js/core/shell.js"></script>
+  <script src="js/core/dropdown.js"></script>
+  <script src="js/core/calendar.js"></script>
+  <script src="js/vendor/context.js"></script>
+  <script src="js/vendor/orders.js"></script>
+  <script src="js/vendor/menu.js"></script>
+  <script src="js/vendor/stall-form.js"></script>
+  <script src="js/vendor/stall.js"></script>
+  <script src="js/vendor/main.js"></script>
+</body>
+
+</html>

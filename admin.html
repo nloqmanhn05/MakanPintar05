@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Admin MakanPintar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/auth.css">
+  <link rel="stylesheet" href="css/profile.css">
+  <link rel="stylesheet" href="css/console.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/calendar.css">
+</head>
+
+<body>
+  <div class="app-shell" id="app-shell">
+
+    <!-- ==================== DASHBOARD (donut charts) ==================== -->
+    <section class="view" id="view-dashboard" aria-label="Dashboard">
+      <header class="top-header">
+        <span class="header-spacer" aria-hidden="true"></span>
+        <div class="console-header-text">
+          <h1 class="header-title">Dashboard</h1>
+          <span class="console-header-sub">MakanPintar campus overview</span>
+        </div>
+        <span class="header-spacer" aria-hidden="true"></span>
+      </header>
+      <main class="view-main" id="admin-dash-body"></main>
+    </section>
+
+    <!-- ==================== STATISTICS (line charts) ==================== -->
+    <section class="view" id="view-statistics" aria-label="Insights">
+      <header class="top-header">
+        <span class="header-spacer" aria-hidden="true"></span>
+        <div class="console-header-text">
+          <h1 class="header-title">Insights</h1>
+          <span class="console-header-sub" id="admin-stats-sub">Trends over time</span>
+        </div>
+        <span class="header-spacer" aria-hidden="true"></span>
+      </header>
+      <main class="view-main">
+        <div class="segmented" id="stats-top" role="tablist" aria-label="Insights section">
+          <button type="button" class="segmented-btn active" role="tab" aria-selected="true" data-stats-top="data">
+            <span class="material-symbols-outlined" aria-hidden="true">show_chart</span>
+            <span>Data</span>
+          </button>
+          <button type="button" class="segmented-btn" role="tab" aria-selected="false" data-stats-top="posting">
+            <span class="material-symbols-outlined" aria-hidden="true">edit_calendar</span>
+            <span>Posting</span>
+          </button>
+        </div>
+
+        <!-- Data: trend charts and reports (rendered by js/admin/statistics.js) -->
+        <div class="manage-panel" id="stats-panel-data">
+          <div class="stats-body" id="admin-stats-body"></div>
+        </div>
+
+        <!-- Posting: calendar entries for vendors (rendered by js/admin/posting.js) -->
+        <div class="manage-panel" id="stats-panel-posting" hidden>
+          <p class="console-muted" id="admin-posting-sub">Post holidays and campus events. Vendors see them on their Dashboard.</p>
+          <div id="admin-posting-calendar"></div>
+          <div class="console-card" id="admin-posting-upcoming"></div>
+        </div>
+      </main>
+    </section>
+
+    <!-- ============ MANAGE (stall approvals + user accounts) ============ -->
+    <section class="view" id="view-manage" aria-label="Manage approvals and accounts">
+      <header class="top-header">
+        <span class="header-spacer" aria-hidden="true"></span>
+        <div class="console-header-text">
+          <h1 class="header-title">Manage</h1>
+          <span class="console-header-sub" id="admin-manage-sub">Stall approvals and user accounts</span>
+        </div>
+        <span class="header-spacer" aria-hidden="true"></span>
+      </header>
+
+      <main class="view-main">
+        <div class="segmented" id="manage-segments" role="tablist" aria-label="Choose what to manage">
+          <button type="button" class="segmented-btn active" role="tab" aria-selected="true" data-manage-panel="approvals">
+            <span class="material-symbols-outlined" aria-hidden="true">fact_check</span>
+            <span>Approvals</span>
+            <span class="segmented-count" id="seg-approvals-count" hidden>0</span>
+          </button>
+          <button type="button" class="segmented-btn" role="tab" aria-selected="false" data-manage-panel="accounts">
+            <span class="material-symbols-outlined" aria-hidden="true">group</span>
+            <span>Accounts</span>
+          </button>
+        </div>
+
+        <!-- Panel: stall approvals (rendered by js/admin/approvals.js) -->
+        <div class="manage-panel" id="manage-panel-approvals">
+          <p class="console-muted" id="admin-approvals-sub"></p>
+          <div id="admin-approvals-body"></div>
+        </div>
+
+        <!-- Panel: user accounts (rendered by js/admin/users.js) -->
+        <div class="manage-panel" id="manage-panel-accounts" hidden>
+          <div class="admin-search-row">
+            <div class="input-pill admin-search">
+              <span class="material-symbols-outlined lead-icon muted">search</span>
+              <input type="search" id="users-search" placeholder="Search name or email" spellcheck="false" autocomplete="off">
+            </div>
+            <button type="button" class="circle-btn admin-filter-btn" id="btn-users-filter"
+              aria-expanded="false" aria-controls="users-filter-panel" aria-label="Show filters">
+              <span class="material-symbols-outlined" aria-hidden="true">tune</span>
+              <span class="admin-filter-badge" id="users-filter-badge" hidden>0</span>
+            </button>
+          </div>
+          <div class="admin-filter-panel" id="users-filter-panel" hidden>
+            <div class="admin-filter-head">
+              <span class="admin-filter-label">Role</span>
+              <button type="button" class="text-link-green admin-filter-clear" id="btn-users-clear">Clear filters</button>
+            </div>
+            <div class="console-chip-row" id="users-role-filter" role="group" aria-label="Filter by role">
+              <button type="button" class="console-chip active" data-role-filter="all">All</button>
+              <button type="button" class="console-chip" data-role-filter="Student">Students</button>
+              <button type="button" class="console-chip" data-role-filter="Vendor">Vendors</button>
+              <button type="button" class="console-chip" data-role-filter="Admin">Admins</button>
+            </div>
+            <span class="admin-filter-label">Status</span>
+            <div class="console-chip-row" id="users-status-filter" role="group" aria-label="Filter by status">
+              <button type="button" class="console-chip active" data-status-filter="all">Any status</button>
+              <button type="button" class="console-chip" data-status-filter="active">Active</button>
+              <button type="button" class="console-chip" data-status-filter="suspended">Suspended</button>
+            </div>
+          </div>
+          <p class="console-muted" id="admin-users-sub"></p>
+          <div class="admin-user-list" id="admin-users-list"></div>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== FEEDBACK ==================== -->
+    <section class="view" id="view-feedback" aria-label="Feedback and complaints">
+      <header class="top-header">
+        <span class="header-spacer" aria-hidden="true"></span>
+        <div class="console-header-text">
+          <h1 class="header-title">Feedback</h1>
+          <span class="console-header-sub" id="admin-feedback-sub">Complaints from students and vendors</span>
+        </div>
+        <span class="header-spacer" aria-hidden="true"></span>
+      </header>
+      <main class="view-main" id="admin-feedback-body"></main>
+    </section>
+
+    <!-- ==================== PROFILE ==================== -->
+    <section class="view" id="view-profile" aria-label="Profile">
+      <header class="top-header">
+        <span class="header-spacer" aria-hidden="true"></span>
+        <h1 class="header-title">Profile</h1>
+        <span class="header-spacer" aria-hidden="true"></span>
+      </header>
+      <main class="view-main">
+        <div class="profile-header-open">
+          <div class="profile-initials-circle" id="profile-initials">--</div>
+          <h2 class="profile-name" id="profile-name"></h2>
+          <p class="profile-email" id="profile-email"></p>
+          <span class="profile-role-pill" id="profile-role">Admin</span>
+        </div>
+        <div class="console-card" id="profile-admin-summary"></div>
+        <div class="profile-list">
+          <a class="profile-row" href="reset-password.html">
+            <div class="profile-row-left">
+              <span class="material-symbols-outlined">lock</span>
+              <span class="profile-row-label">Change Password</span>
+            </div>
+            <span class="material-symbols-outlined profile-chevron">chevron_right</span>
+          </a>
+          <button type="button" class="profile-row profile-row--danger" data-logout>
+            <div class="profile-row-left">
+              <span class="material-symbols-outlined">logout</span>
+              <span class="profile-row-label">Log Out</span>
+            </div>
+          </button>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== BOTTOM NAV (5 tabs) ==================== -->
+    <nav class="bottom-nav bottom-nav--5" aria-label="Admin navigation">
+      <div class="bottom-nav-inner">
+        <button type="button" class="nav-tab" data-nav="dashboard">
+          <span class="material-symbols-outlined">donut_small</span>
+          <span>Dashboard</span>
+        </button>
+        <button type="button" class="nav-tab" data-nav="statistics">
+          <span class="material-symbols-outlined">insights</span>
+          <span>Insights</span>
+        </button>
+        <button type="button" class="nav-tab" data-nav="manage">
+          <span class="material-symbols-outlined">manage_accounts</span>
+          <span class="nav-badge" id="nav-manage-badge">0</span>
+          <span>Manage</span>
+        </button>
+        <button type="button" class="nav-tab" data-nav="feedback">
+          <span class="material-symbols-outlined">feedback</span>
+          <span class="nav-badge" id="nav-feedback-badge">0</span>
+          <span>Feedback</span>
+        </button>
+        <button type="button" class="nav-tab" data-nav="profile">
+          <span class="material-symbols-outlined">person</span>
+          <span>Profile</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ==================== BOTTOM SHEET ==================== -->
+    <div class="modal-backdrop" id="sheet-modal" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div class="modal-sheet">
+        <div class="sheet-handle"></div>
+        <h3 class="modal-title" id="sheet-title" style="font-size:18px;"></h3>
+        <p class="modal-desc" id="sheet-subtitle"></p>
+        <div class="sheet-list" id="sheet-list"></div>
+        <div class="modal-actions">
+          <button type="button" class="modal-btn-secondary" id="btn-sheet-close">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="js/core/data.js"></script>
+  <script src="js/core/auth-store.js"></script>
+  <script src="js/core/demo-data.js"></script>
+  <script src="js/core/store.js"></script>
+  <script src="js/core/charts.js"></script>
+  <script src="js/core/shell.js"></script>
+  <script src="js/core/dropdown.js"></script>
+  <script src="js/admin/dashboard.js"></script>
+  <script src="js/admin/statistics.js"></script>
+  <script src="js/admin/approvals.js"></script>
+  <script src="js/admin/users.js"></script>
+  <script src="js/core/calendar.js"></script>
+  <script src="js/admin/posting.js"></script>
+  <script src="js/admin/manage.js"></script>
+  <script src="js/admin/feedback-filter.js"></script>
+  <script src="js/admin/feedback.js"></script>
+  <script src="js/admin/main.js"></script>
+</body>
+
+</html>

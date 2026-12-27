@@ -1,5 +1,5 @@
 /* ==========================================================================
-   MakanPintar — Shared App Core (Multi-Page + Single-Page Safe)
+   MakanPintar: Shared App Core (Multi-Page + Single-Page Safe)
    Provides window.MakanApp for explore.js, swap.js, order.js, and orders.js
    ========================================================================== */
 
@@ -17,10 +17,21 @@
     signin: 'index.html#signin',
     signup: 'index.html#signup',
     'reset-password': 'index.html#reset-password',
-    'forgot-password': 'index.html#forgot-password'
+    'forgot-password': 'index.html#forgot-password',
+    stalls: 'index.html#stalls',
+    welcome: 'index.html#welcome'
   };
-  const AUTH_VIEWS = ['signin', 'signup', 'reset-password', 'forgot-password'];
+  // Auth views hide the bottom navigation.
+  const AUTH_VIEWS = ['signin', 'signup', 'reset-password', 'forgot-password', 'welcome'];
   const Auth = window.MakanAuth || null;
+  const Store = window.MakanStore || null;
+
+  // index.html is the student app. Vendors and admins have their own pages.
+  const sessionAtLoad = Auth ? Auth.getValidSessionUser() : null;
+  if (sessionAtLoad && sessionAtLoad.role !== 'Student') {
+    window.location.replace(Auth.homeFor(sessionAtLoad.role));
+    return;
+  }
 
   function loadJson(key, fallback) {
     try {
@@ -58,45 +69,11 @@
     }
   }
 
-  function normalizeToken(token) {
-    if (/^M\d{2}$/.test(String(token || ''))) return token;
-    const digits = String(token || '').replace(/\D/g, '');
-    const two = digits.length >= 2 ? digits.slice(-2) : String(Math.floor(10 + Math.random() * 90));
-    return 'M' + two;
-  }
-
-  function loadInitialOrders() {
-    const saved = loadJson('mp_orders', null);
-    if (Array.isArray(saved)) {
-      let changed = false;
-      const normalized = saved.map((o) => {
-        const nextToken = normalizeToken(o.token);
-        if (nextToken !== o.token) changed = true;
-        return { ...o, token: nextToken };
-      });
-      if (changed) saveJson('mp_orders', normalized);
-      return normalized;
-    }
-    const legacy = loadJson('mp_active_pass', null);
-    if (legacy && legacy.token) {
-      const migrated = [{
-        id: 'ord-' + Date.now(),
-        token: normalizeToken(legacy.token),
-        mealId: 'rice-egg-greens',
-        dish: legacy.dish || 'Meal Order',
-        stall: legacy.stall || 'Campus Stall',
-        qty: legacy.qty || 1,
-        addons: [],
-        addonIds: [],
-        totalText: legacy.totalText || 'RM4.00',
-        image: DATA.meals[4].image,
-        status: 'active',
-        createdAt: Date.now()
-      }];
-      saveJson('mp_orders', migrated);
-      return migrated;
-    }
-    return [];
+  // Orders are shared by every tab (js/core/store.js); a student only sees their own.
+  function loadInitialOrders(user) {
+    if (!Store || !user || user.role !== 'Student') return [];
+    Store.migrateLegacyOrders(user.email);
+    return Store.ordersForStudent(user.email);
   }
 
   function detectCurrentView() {
@@ -127,9 +104,19 @@
     editingOrderId: orderDraft.editingOrderId || null,
     qty: orderDraft.qty || 1,
     selectedAddons: new Set(orderDraft.addonIds || []),
-    orders: loadInitialOrders(),
-    user: Auth ? Auth.getValidSessionUser() : loadJson('mp_user', null)
+    orders: [],
+    user: Auth ? sessionAtLoad : loadJson('mp_user', null)
   };
+  state.orders = loadInitialOrders(state.user);
+
+  function reloadOrders() {
+    state.orders = loadInitialOrders(state.user);
+    renderActivePassUI();
+  }
+
+  function isOpenOrder(order) {
+    return Store ? Store.isOpenStatus(order.status) : order.status === 'active';
+  }
 
   function saveOrderDraft() {
     saveSession('mp_order_draft', {
@@ -180,7 +167,10 @@
     if (state.selectedMealOverride && state.selectedMealOverride.id === id) {
       return state.selectedMealOverride;
     }
-    return DATA.meals.find((m) => m.id === id) || findSwapOfferMeal(id) || DATA.meals[4];
+    return DATA.meals.find((m) => m.id === id)
+      || findSwapOfferMeal(id)
+      || (Store && Store.getVendorMeal(id))
+      || DATA.meals[4];
   }
 
   let toastTimer = null;
@@ -202,44 +192,17 @@
     if (typeof viewHooks[name] === 'function') viewHooks[name]();
   }
 
-  // 'reset-password' is the in-profile "Change password" screen.
-  const PROTECTED_VIEWS = ['reset-password'];
-
-  // Swap and My Order (plus the order screen that feeds it) are for signed-in students only.
-  const STUDENT_VIEWS = ['swap', 'orders', 'order'];
-
-  function isStudent() {
-    return Boolean(state.user && state.user.role === 'Student');
-  }
-
-  function canAccessView(viewName) {
-    if (PROTECTED_VIEWS.includes(viewName) && !state.user) return false;
-    if (STUDENT_VIEWS.includes(viewName) && !isStudent()) return false;
-    return true;
-  }
-
-  // Show the Swap and My Order tabs only to signed-in students.
-  function updateNavVisibility() {
-    const show = isStudent();
-    document.querySelectorAll('.nav-tab').forEach((tab) => {
-      if (STUDENT_VIEWS.includes(tab.dataset.nav)) tab.hidden = !show;
-    });
-  }
+  // Signed-out visitors can only open onboarding and the sign-in screens (js/core/gate.js).
+  const Gate = window.MakanGate;
+  const PUBLIC_VIEWS = Gate.PUBLIC_VIEWS;
+  const resolveView = Gate.resolveView;
 
   function navigate(viewName) {
-    updateNavVisibility();
+    const gate = resolveView(viewName, state.user);
+    if (gate.saveTarget && Auth) Auth.setPostLoginTarget(gate.saveTarget);
+    viewName = gate.view;
 
-    if (!canAccessView(viewName)) {
-      if (!state.user) {
-        if (Auth) Auth.setPostLoginTarget(viewName);
-        viewName = 'signin';
-      } else {
-        showToast('Swap and My Order are available for student accounts only');
-        viewName = 'explore';
-      }
-    }
-
-    if (['explore', 'swap', 'orders', 'profile'].includes(state.view) && viewName !== state.view) {
+    if (['explore', 'swap', 'orders', 'profile', 'stalls'].includes(state.view) && viewName !== state.view) {
       saveSession('mp_prev_view', state.view);
       state.previousView = state.view;
     }
@@ -251,6 +214,7 @@
       state.view = viewName;
       document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
       targetEl.classList.add('active');
+      // The order page belongs to the My Order tab.
       const activeNavKey = viewName === 'order' ? 'orders' : viewName;
       document.querySelectorAll('.nav-tab').forEach((tab) => {
         tab.classList.toggle('active', !isAuthView && tab.dataset.nav === activeNavKey);
@@ -283,7 +247,7 @@
   function renderActivePassUI() {
     const badge = document.getElementById('nav-order-badge');
     if (!badge) return;
-    const activeOrders = state.orders.filter((o) => o.status === 'active');
+    const activeOrders = state.orders.filter(isOpenOrder);
     if (activeOrders.length > 0) {
       badge.classList.add('visible');
       badge.textContent = String(activeOrders.length);
@@ -297,8 +261,29 @@
     if (!modal) return;
     document.getElementById('modal-token').textContent = pass.token;
     document.getElementById('modal-summary').textContent = pass.qty + 'x · ' + pass.totalText;
-    document.getElementById('modal-order-desc').innerHTML =
-      `Show pass <strong>${escapeHtml(pass.token)}</strong> at ${escapeHtml(pass.stall)} counter to collect and pay.`;
+    const token = `<strong>${escapeHtml(pass.token)}</strong>`;
+    const stall = escapeHtml(pass.stall);
+    let desc = `Show pass ${token} at ${stall} counter to collect and pay.`;
+    let title = 'Order Confirmed!';
+    let kicker = 'ORDER PASS CREATED';
+    if (pass.source === 'vendor') {
+      const byStatus = {
+        pending: ['Order Sent!', 'WAITING FOR STALL', `${stall} will accept pass ${token} soon. We'll tell you when it's ready.`],
+        accepted: ['Order Accepted', 'ACCEPTED', `${stall} accepted pass ${token}. It will be prepared soon.`],
+        preparing: ['Being Prepared', 'PREPARING', `${stall} is preparing pass ${token}.`],
+        ready: ['Ready to Collect', 'READY', `Show pass ${token} at ${stall} counter to collect and pay.`],
+        collected: ['Collected', 'DONE', `Pass ${token} was collected. Enjoy your meal!`],
+        rejected: ['Order Rejected', 'REJECTED', `${stall} rejected pass ${token}: ${escapeHtml(pass.reason || 'no reason given')}.`],
+        cancelled: ['Order Cancelled', 'CANCELLED', `Pass ${token} was cancelled: ${escapeHtml(pass.reason || 'no reason given')}.`]
+      };
+      const info = byStatus[pass.status];
+      if (info) [title, kicker, desc] = info;
+    }
+    const titleEl = document.getElementById('modal-order-title');
+    if (titleEl) titleEl.textContent = title;
+    const kickerEl = modal.querySelector('.modal-kicker');
+    if (kickerEl) kickerEl.textContent = kicker;
+    document.getElementById('modal-order-desc').innerHTML = desc;
     modal.classList.add('open');
   }
 
@@ -349,53 +334,103 @@
   });
 
   renderActivePassUI();
-  updateNavVisibility();
 
   function applyHashView() {
     const hashView = window.location.hash.replace('#', '').trim();
     if (hashView && document.getElementById('view-' + hashView)) {
       navigate(hashView);
+    } else if (!state.user) {
+      navigate('welcome');
     }
   }
 
-  window.addEventListener('hashchange', applyHashView);
-  setTimeout(applyHashView, 0);
+  // Signed out: open onboarding (or the requested sign-in screen) right away, so Explore never shows.
+  if (!state.user && document.getElementById('view-welcome')) {
+    const hashView = window.location.hash.replace('#', '').trim();
+    navigate(hashView && document.getElementById('view-' + hashView) ? hashView : 'welcome');
+  }
 
-  // Sign out and remove per-user data so the next person on this browser starts clean.
-  // Accounts (mp_users) and campus location (mp_location) are kept.
+  window.addEventListener('hashchange', applyHashView);
+  setTimeout(() => {
+    if (state.user) applyHashView();
+  }, 0);
+
+  // Sign out and remove per-device preferences so the next person starts clean.
+  // Shared data (accounts, stalls, menus, orders) and campus location are kept:
+  // orders belong to their student and come back on the next sign-in.
   function logout() {
     state.user = null;
     if (Auth) Auth.clearSession();
     else saveJson('mp_user', null);
-    ['mp_orders', 'mp_diet', 'mp_notif', 'mp_active_pass'].forEach((key) => saveJson(key, null));
+    ['mp_diet', 'mp_notif'].forEach((key) => saveJson(key, null));
     saveSession('mp_order_draft', null);
     state.orders = [];
     state.editingOrderId = null;
     state.selectedAddons.clear();
     state.qty = 1;
     renderActivePassUI();
-    updateNavVisibility();
-    refreshView('orders');
-    refreshView('profile');
-    refreshView('explore');
+    navigate('welcome');
   }
 
-  // Keep tabs in sync: login/logout and order changes made in another tab.
+  const ORDER_STATUS_TOAST = {
+    accepted: (o) => o.token + ' accepted by ' + o.stall,
+    preparing: (o) => o.token + ' is being prepared',
+    ready: (o) => o.token + ' is ready! Collect at ' + o.stall + ' counter',
+    rejected: (o) => o.token + ' was rejected: ' + (o.reason || 'no reason given'),
+    cancelled: (o) => o.token + ' was cancelled: ' + (o.reason || 'no reason given')
+  };
+
+  // Toast the most important status change made by a vendor (or admin) in another tab.
+  function announceOrderChanges(before, after) {
+    const prev = new Map(before.map((o) => [o.id, o.status]));
+    const changed = after.filter((o) => o.source === 'vendor' && prev.has(o.id) && prev.get(o.id) !== o.status);
+    const pick = changed.find((o) => o.status === 'ready')
+      || changed.find((o) => o.status === 'rejected' || o.status === 'cancelled')
+      || changed[0];
+    if (pick && ORDER_STATUS_TOAST[pick.status]) showToast(ORDER_STATUS_TOAST[pick.status](pick));
+  }
+
+  // Keep tabs in sync. The session is per tab, so other tabs only change shared data:
+  // accounts (e.g. a suspension), stalls, menus and orders.
   window.addEventListener('storage', (e) => {
-    if (e.key === null || e.key === 'mp_user' || e.key === 'mp_users') {
+    const k = e.key;
+    if (k === null || k === 'mp_users') {
+      const wasSignedIn = Boolean(state.user);
       state.user = Auth ? Auth.getValidSessionUser() : loadJson('mp_user', null);
-      updateNavVisibility();
-      refreshView('profile');
-      refreshView('explore');
-      // Leave a screen this user can no longer open (navigate redirects).
-      if (!canAccessView(state.view)) navigate(state.view);
+      if (wasSignedIn && !state.user) {
+        state.orders = [];
+        renderActivePassUI();
+        showToast('Your account has been suspended. You are signed out.');
+      }
+      // Signed out by a suspension: the gate sends this tab back to onboarding.
+      if (!state.user) {
+        if (!PUBLIC_VIEWS.includes(state.view)) navigate('welcome');
+      } else {
+        refreshView('profile');
+        refreshView('explore');
+      }
     }
-    if (e.key === null || e.key === 'mp_orders' || e.key === 'mp_active_pass') {
-      state.orders = loadInitialOrders();
+    if (k === null || k === 'mp_orders' || k === 'mp_users') {
+      const before = state.orders;
+      state.orders = loadInitialOrders(state.user);
+      announceOrderChanges(before, state.orders);
       renderActivePassUI();
-      refreshView('orders');
+    }
+    if (k === null || ['mp_users', 'mp_stalls', 'mp_menu_items', 'mp_orders'].includes(k)) {
+      // A view can register "<name>:live" for a lighter re-render without the skeleton.
+      ['explore', 'stalls', 'orders', 'order'].forEach((name) => {
+        if (state.view !== name) return;
+        refreshView(viewHooks[name + ':live'] ? name + ':live' : name);
+      });
     }
   });
+
+  // The demo vendor account is created asynchronously (password hashing); show its stall once ready.
+  if (window.MakanAuthReady && typeof window.MakanAuthReady.then === 'function') {
+    window.MakanAuthReady.then(() => {
+      if (state.view === 'explore' || state.view === 'stalls') refreshView(state.view);
+    });
+  }
 
   function startExpressiveLoader(container) {
     if (!container) return () => {};
@@ -499,6 +534,10 @@
     closeOrderModal,
     closeSheetModal,
     logout,
+    reloadOrders,
+    isOpenOrder,
+    PUBLIC_VIEWS,
+    resolveView,
     startExpressiveLoader
   };
 })();

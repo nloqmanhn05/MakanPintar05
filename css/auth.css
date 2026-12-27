@@ -318,6 +318,17 @@
   opacity: 1;
 }
 
+/* Shared dropdown (js/core/dropdown.js) for every other select */
+.select-dropdown .role-menu {
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.select-dropdown.is-placeholder .role-trigger {
+  color: var(--outline);
+  font-weight: 500;
+}
+
 .input-pill input::placeholder {
   color: var(--outline);
 }
@@ -502,4 +513,168 @@
   .auth-head-left {
     margin-bottom: 16px;
   }
+}
+
+/* Onboarding (index.html#welcome): 3 swipeable slides, then sign in or sign up.
+   The card fills the whole screen; slides take the free space and the buttons sit at the bottom. */
+.onboard-main {
+  padding: 0;
+}
+
+.onboard-content {
+  flex: 1;
+  min-height: 100%;
+}
+
+.onboard-card {
+  flex: 1;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 24px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+.onboard-card .onboard-track {
+  flex: 1;
+}
+
+.onboard-card .onboard-slide {
+  justify-content: center;
+}
+
+.onboard-card .onboard-icon {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+}
+
+.onboard-card .onboard-icon .material-symbols-outlined {
+  font-size: 72px;
+}
+
+.onboard-card .onboard-title {
+  font-size: 22px;
+}
+
+.onboard-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  margin: 0 -4px;
+}
+
+.onboard-track::-webkit-scrollbar {
+  display: none;
+}
+
+.onboard-slide {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 8px 12px 4px;
+}
+
+.onboard-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 24px;
+  background: var(--brand-light);
+  color: var(--brand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.onboard-icon .material-symbols-outlined {
+  font-size: 36px;
+}
+
+.onboard-title {
+  font-size: 18px;
+  font-weight: 800;
+  margin: 0;
+}
+
+.onboard-text {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.onboard-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+
+.onboard-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border-radius: var(--radius-full);
+  background: var(--surface-dim);
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.onboard-dot.active {
+  width: 22px;
+  background: var(--brand);
+}
+
+.onboard-note {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+  margin: 4px 0 0;
+}
+
+/* Demo account shortcuts on the sign-in page (prototype only) */
+.auth-demo-accounts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--brand-surface);
+  border: 1px dashed rgba(0, 177, 79, 0.35);
+}
+
+.auth-demo-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--secondary-text);
+  text-align: center;
+}
+
+.auth-demo-row {
+  display: flex;
+  gap: 6px;
+}
+
+.auth-demo-btn {
+  flex: 1;
+  height: 34px;
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  border: 1px solid rgba(0, 177, 79, 0.25);
+  color: var(--secondary-text);
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: background 0.15s ease;
+}
+
+.auth-demo-btn:hover {
+  background: var(--brand-light);
 }

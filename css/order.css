@@ -538,3 +538,8 @@
   animation: spin 0.7s linear infinite;
 }
 
+.primary-cta:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}

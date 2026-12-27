@@ -134,14 +134,14 @@
 .order-status-pill {
   font-size: 10.5px;
   font-weight: 700;
-  padding: 2px 8px;
+  padding: 0;
   border-radius: var(--radius-full);
-  background: var(--badge-bg);
+  background: transparent;
   color: var(--badge-text);
 }
 
 .order-status-pill.collected {
-  background: var(--surface-container);
+  background: transparent;
   color: var(--text-muted);
 }
 
@@ -215,3 +215,71 @@
   background: var(--brand-hover);
 }
 
+/* Vendor-stall orders: live status timeline */
+.order-list-card.is-ready {
+  border-color: rgba(0, 177, 79, 0.45);
+  box-shadow: 0 0 0 2px rgba(0, 177, 79, 0.18), var(--shadow-subtle);
+}
+
+.order-timeline {
+  list-style: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  padding: 2px 0 0;
+}
+
+.order-step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  position: relative;
+  min-width: 0;
+}
+
+/* Line to the previous step */
+.order-step + .order-step::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  right: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--surface-high);
+  z-index: 0;
+}
+
+.order-step.is-done + .order-step.is-done::before {
+  background: var(--brand);
+}
+
+.order-step-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--surface-high);
+  position: relative;
+  z-index: 1;
+}
+
+.order-step.is-done .order-step-dot {
+  background: var(--brand);
+}
+
+.order-step.is-current .order-step-dot {
+  box-shadow: 0 0 0 4px rgba(0, 177, 79, 0.2);
+}
+
+.order-step-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.order-step.is-current .order-step-label {
+  color: var(--secondary-text);
+  font-weight: 800;
+}

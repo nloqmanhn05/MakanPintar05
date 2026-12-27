@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Sign Up — MakanPintar</title>
+  <title>Sign Up MakanPintar</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet"
@@ -20,7 +20,9 @@
     <section class="view auth-view active" aria-label="Sign Up">
       <!-- App Shell Top Header -->
       <header class="top-header top-header--auth">
-        <span class="header-spacer" aria-hidden="true"></span>
+        <a class="circle-btn" href="index.html#welcome" aria-label="Back to onboarding">
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+        </a>
         <span class="header-title">Create Account</span>
         <span class="header-spacer" aria-hidden="true"></span>
       </header>
@@ -37,7 +39,6 @@
           <!-- Sign-Up Card -->
           <div class="auth-card">
             <form class="auth-form" id="signup-form" action="index.html" method="post">
-              <div class="auth-error" id="signup-error" role="alert" aria-live="polite"></div>
 
               <div class="field">
                 <label for="signup-name">Full Name</label>
@@ -117,6 +118,7 @@
   </div>
 
   <script src="js/core/auth-store.js"></script>
+  <script src="js/core/alert-dialog.js"></script>
   <script src="js/pages/auth.js"></script>
 </body>
 

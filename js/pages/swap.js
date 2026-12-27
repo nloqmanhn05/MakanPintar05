@@ -1,5 +1,5 @@
 /* ==========================================================================
-   MakanPintar — Smart Swap Price & Distance Comparator Module (swap.html)
+   MakanPintar: Smart Swap Price & Distance Comparator Module (swap.html)
    ========================================================================== */
 
 (function () {

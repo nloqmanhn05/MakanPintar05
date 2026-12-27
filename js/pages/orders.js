@@ -1,5 +1,9 @@
 /* ==========================================================================
-   MakanPintar — My Orders List Module (orders.html)
+   MakanPintar: My Orders List Module (view-orders)
+   Shows only the signed-in student's orders (shared store: js/core/store.js).
+   Listed-stall orders: the student marks them Collected / Reopen.
+   Vendor-stall orders: the stall moves them along; the student sees a timeline
+   and can cancel while the order is still waiting for the stall.
    ========================================================================== */
 
 (function () {
@@ -10,14 +14,115 @@
 
   const {
     state,
-    saveJson,
     saveOrderDraft,
     escapeHtml,
     findSwapOfferMeal,
     showToast,
-    navigate,
-    renderActivePassUI
+    navigate
   } = App;
+  const Store = window.MakanStore || null;
+
+  const VENDOR_STATUS = {
+    pending: { label: 'Waiting for stall', cls: 'st-pending' },
+    accepted: { label: 'Accepted', cls: 'st-accepted' },
+    preparing: { label: 'Preparing', cls: 'st-preparing' },
+    ready: { label: 'Ready, collect at counter', cls: 'st-ready' },
+    collected: { label: 'Collected', cls: 'st-collected' },
+    rejected: { label: 'Rejected', cls: 'st-rejected' },
+    cancelled: { label: 'Cancelled', cls: 'st-cancelled' }
+  };
+
+  const STEPS = [
+    { status: 'pending', label: 'Sent' },
+    { status: 'accepted', label: 'Accepted' },
+    { status: 'preparing', label: 'Preparing' },
+    { status: 'ready', label: 'Ready' },
+    { status: 'collected', label: 'Collected' }
+  ];
+
+  function timeline(order) {
+    const reached = new Set((order.history || []).map((h) => h.status));
+    reached.add(order.status);
+    const stopped = order.status === 'rejected' || order.status === 'cancelled';
+    const currentIdx = STEPS.findIndex((s) => s.status === order.status);
+    return `
+      <ol class="order-timeline${stopped ? ' is-stopped' : ''}" aria-label="Order progress">
+        ${STEPS.map((s, i) => {
+          const done = reached.has(s.status);
+          const current = i === currentIdx;
+          return `<li class="order-step${done ? ' is-done' : ''}${current ? ' is-current' : ''}">
+            <span class="order-step-dot" aria-hidden="true"></span>
+            <span class="order-step-label">${s.label}</span>
+          </li>`;
+        }).join('')}
+      </ol>`;
+  }
+
+  function mockCard(order) {
+    const isCollected = order.status === 'collected';
+    const isCancelled = order.status === 'cancelled';
+    const addonsText = order.addons && order.addons.length > 0
+      ? `${order.qty}x · ${order.addons.join(', ')}`
+      : `${order.qty}x · Standard serving`;
+    let pill = '<span class="order-status-pill">Ready to Collect</span>';
+    if (isCollected) pill = '<span class="order-status-pill collected">Collected</span>';
+    if (isCancelled) pill = '<span class="status-pill st-cancelled">Cancelled</span>';
+    return `
+      <article class="order-list-card${isCollected || isCancelled ? ' is-collected' : ''}" data-order-detail="${escapeHtml(order.id)}" role="button" tabindex="0">
+        <div class="order-list-top">
+          <img class="order-list-thumb" src="${escapeHtml(order.image)}" alt="${escapeHtml(order.dish)}" loading="lazy">
+          <div class="order-list-info">
+            <div class="order-list-meta">
+              <span class="order-token-pill">${escapeHtml(order.token)}</span>
+              ${pill}
+            </div>
+            <div class="order-list-dish">${escapeHtml(order.dish)}</div>
+            <div class="order-list-stall">${escapeHtml(order.stall)}</div>
+            <div class="order-list-addons">${escapeHtml(addonsText)}</div>
+          </div>
+        </div>
+        ${isCancelled && order.reason ? `<div class="reason-note"><span class="material-symbols-outlined" aria-hidden="true">info</span><span>${escapeHtml(order.reason)}</span></div>` : ''}
+        <div class="order-list-bottom">
+          <span class="order-list-price">${escapeHtml(order.totalText)}</span>
+          <div class="order-list-actions">
+            ${isCancelled ? '' : `<button type="button" class="order-action-btn" data-toggle-collected="${escapeHtml(order.id)}">
+              ${isCollected ? 'Reopen' : 'Collected'}
+            </button>`}
+          </div>
+        </div>
+      </article>`;
+  }
+
+  function vendorCard(order) {
+    const info = VENDOR_STATUS[order.status] || { label: order.status, cls: '' };
+    const finished = !Store || !Store.isOpenStatus(order.status);
+    const stopped = order.status === 'rejected' || order.status === 'cancelled';
+    return `
+      <article class="order-list-card${finished ? ' is-collected' : ''}${order.status === 'ready' ? ' is-ready' : ''}" data-order-detail="${escapeHtml(order.id)}" role="button" tabindex="0">
+        <div class="order-list-top">
+          <img class="order-list-thumb" src="${escapeHtml(order.image)}" alt="${escapeHtml(order.dish)}" loading="lazy">
+          <div class="order-list-info">
+            <div class="order-list-meta">
+              <span class="order-token-pill">${escapeHtml(order.token)}</span>
+              <span class="status-pill ${info.cls}">${escapeHtml(info.label)}</span>
+            </div>
+            <div class="order-list-dish">${escapeHtml(order.dish)}</div>
+            <div class="order-list-stall">${escapeHtml(order.stall)}</div>
+            <div class="order-list-addons">${escapeHtml(order.qty + 'x · Pay at the counter')}</div>
+          </div>
+        </div>
+        ${stopped ? '' : timeline(order)}
+        ${stopped ? `<div class="reason-note"><span class="material-symbols-outlined" aria-hidden="true">info</span><span>${escapeHtml(order.reason || 'No reason given')}</span></div>` : ''}
+        <div class="order-list-bottom">
+          <span class="order-list-price">${escapeHtml(order.totalText)}</span>
+          <div class="order-list-actions">
+            ${order.status === 'pending'
+              ? `<button type="button" class="order-action-btn" data-cancel-order="${escapeHtml(order.id)}">Cancel</button>`
+              : ''}
+          </div>
+        </div>
+      </article>`;
+  }
 
   function renderOrdersList() {
     const listEl = document.getElementById('orders-list');
@@ -27,7 +132,7 @@
     const subEl = document.getElementById('orders-summary-sub');
     const pillEl = document.getElementById('orders-count-pill');
 
-    const activeCount = state.orders.filter((o) => o.status === 'active').length;
+    const activeCount = state.orders.filter(App.isOpenOrder).length;
     if (pillEl) pillEl.textContent = `${activeCount} active`;
 
     if (state.orders.length === 0) {
@@ -52,51 +157,40 @@
     }
 
     listEl.innerHTML = state.orders
-      .map((order) => {
-        const isCollected = order.status === 'collected';
-        const addonsText = order.addons && order.addons.length > 0
-          ? `${order.qty}x · ${order.addons.join(', ')}`
-          : `${order.qty}x · Standard serving`;
-        return `
-          <article class="order-list-card${isCollected ? ' is-collected' : ''}" data-order-detail="${order.id}" role="button" tabindex="0">
-            <div class="order-list-top">
-              <img class="order-list-thumb" src="${order.image}" alt="${escapeHtml(order.dish)}" loading="lazy">
-              <div class="order-list-info">
-                <div class="order-list-meta">
-                  <span class="order-token-pill">${escapeHtml(order.token)}</span>
-                  <span class="order-status-pill${isCollected ? ' collected' : ''}">
-                    ${isCollected ? 'Collected' : 'Ready to Collect'}
-                  </span>
-                </div>
-                <div class="order-list-dish">${escapeHtml(order.dish)}</div>
-                <div class="order-list-stall">${escapeHtml(order.stall)}</div>
-                <div class="order-list-addons">${escapeHtml(addonsText)}</div>
-              </div>
-            </div>
-            <div class="order-list-bottom">
-              <span class="order-list-price">${escapeHtml(order.totalText)}</span>
-              <div class="order-list-actions">
-                <button type="button" class="order-action-btn" data-toggle-collected="${order.id}">
-                  ${isCollected ? 'Reopen' : 'Collected'}
-                </button>
-              </div>
-            </div>
-          </article>`;
-      })
+      .map((order) => (order.source === 'vendor' ? vendorCard(order) : mockCard(order)))
       .join('');
+  }
+
+  function afterChange() {
+    App.reloadOrders();
+    renderOrdersList();
   }
 
   document.addEventListener('click', (e) => {
     const toggleCollectedBtn = e.target.closest('[data-toggle-collected]');
     if (toggleCollectedBtn) {
-      const ord = state.orders.find((o) => o.id === toggleCollectedBtn.dataset.toggleCollected);
-      if (ord) {
-        ord.status = ord.status === 'collected' ? 'active' : 'collected';
-        saveJson('mp_orders', state.orders);
-        renderOrdersList();
-        renderActivePassUI();
-        showToast(ord.status === 'collected' ? `${ord.token} marked collected` : `${ord.token} reopened`);
+      if (!Store || !state.user) return;
+      const res = Store.toggleMockCollected(toggleCollectedBtn.dataset.toggleCollected, state.user.email);
+      if (!res.ok) {
+        showToast(res.error);
+      } else {
+        showToast(res.order.status === 'collected' ? `${res.order.token} marked collected` : `${res.order.token} reopened`);
       }
+      afterChange();
+      return;
+    }
+
+    const cancelBtn = e.target.closest('[data-cancel-order]');
+    if (cancelBtn) {
+      if (!Store || !state.user) return;
+      const res = Store.transitionOrder(
+        cancelBtn.dataset.cancelOrder,
+        'cancelled',
+        { type: 'student', email: state.user.email },
+        'Cancelled by student'
+      );
+      showToast(res.ok ? `${res.order.token} cancelled` : res.error);
+      afterChange();
       return;
     }
 
@@ -104,8 +198,29 @@
     if (detailBtn) {
       const ord = state.orders.find((o) => o.id === detailBtn.dataset.orderDetail);
       if (ord) {
+        let override = findSwapOfferMeal(ord.mealId);
+        if (ord.source === 'vendor') {
+          // The vendor may have changed or removed the item; fall back to the order's own copy.
+          override = (Store && Store.getVendorMeal(ord.mealId)) || {
+            id: ord.mealId,
+            name: ord.dish,
+            fullName: ord.dish,
+            stall: ord.stall,
+            price: ord.unitPrice || ord.total,
+            prepTime: 'Fresh 3-5m',
+            servingText: '1 serving',
+            location: ord.stall,
+            walkTime: 'Ask at the counter',
+            fromLandmark: '',
+            directions: 'Show your pass at ' + ord.stall + '.',
+            image: ord.image,
+            source: 'vendor',
+            isOpen: false,
+            isAvailable: false
+          };
+        }
         state.selectedMealId = ord.mealId;
-        state.selectedMealOverride = findSwapOfferMeal(ord.mealId);
+        state.selectedMealOverride = override;
         state.editingOrderId = ord.id;
         state.qty = ord.qty || 1;
         state.selectedAddons = new Set(ord.addonIds || []);
@@ -116,16 +231,14 @@
   });
 
   document.getElementById('btn-clear-collected')?.addEventListener('click', () => {
-    const before = state.orders.length;
-    state.orders = state.orders.filter((o) => o.status !== 'collected');
-    if (state.orders.length === before) {
-      showToast('No collected orders to clear');
+    if (!Store || !state.user) return;
+    const hidden = Store.hideFinishedForStudent(state.user.email);
+    if (hidden === 0) {
+      showToast('No finished orders to clear');
       return;
     }
-    saveJson('mp_orders', state.orders);
-    renderOrdersList();
-    renderActivePassUI();
-    showToast('Cleared collected orders');
+    afterChange();
+    showToast('Cleared finished orders');
   });
 
   document.getElementById('btn-close-orders-summary')?.addEventListener('click', () => {
@@ -144,4 +257,6 @@
 
   showOrdersWithSkeleton();
   App.register('orders', showOrdersWithSkeleton);
+  // Live updates from the vendor's tab re-render without the skeleton flash.
+  App.register('orders:live', renderOrdersList);
 })();

@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>MakanPintar — Student Budget Meal Finder</title>
+  <title>MakanPintar Student Budget Meal Finder</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
@@ -20,6 +20,8 @@
   <link rel="stylesheet" href="css/orders.css">
   <link rel="stylesheet" href="css/profile.css">
   <link rel="stylesheet" href="css/auth.css">
+  <link rel="stylesheet" href="css/stalls.css">
+  <link rel="stylesheet" href="css/console.css">
 </head>
 
 <body>
@@ -30,14 +32,13 @@
       <header class="top-header">
         <button type="button" class="location-pill" id="btn-location-picker" aria-label="Choose campus cafeteria">
           <span class="material-symbols-outlined pin-icon">location_on</span>
-          <span class="location-name" id="current-location-label">UM Central Cafeteria</span>
+          <span class="location-name" id="current-location-label">UPNM Central Cafeteria</span>
           <span class="material-symbols-outlined chevron-icon">expand_more</span>
         </button>
 
         <div class="header-actions">
           <button type="button" class="avatar-btn" id="btn-profile" aria-label="Account and sign in">
-            <img class="avatar-img" alt="Student profile"
-              src="https://lh3.googleusercontent.com/aida-public/AB6AXuAVDrvYbBH7w0hFwyGwRhH5slrkYDP-sSzEv2Fdv9tDuNZdliaE0VVk_tVigh5TpQlYXbKYnGX3oGjrjlN8WtfM9ASx3sjdXoTmBeBtzpNh9KX-fLO6CBsgSs-9fW-lLZOL9Sry-VugYzDDdLqFfg7ufPhthMDjI_QVlQcaHsoCm9Na1kGaqZxBOWQKcu2k7gNW573OB33PjoP01NSpX-dagij_wVohS1EK4gpMZJF7">
+            <span class="material-symbols-outlined avatar-icon" aria-hidden="true">person</span>
             <span class="avatar-dot" id="avatar-online-dot"></span>
           </button>
         </div>
@@ -135,10 +136,26 @@
         <div class="view-real view-real--stack">
           <div class="section-row">
             <h2 class="section-heading">Verified Meals</h2>
-            <span class="meal-count" id="explore-meal-count">4 meals</span>
+            <div class="section-row-actions">
+              <span class="meal-count" id="explore-meal-count">4 meals</span>
+            </div>
           </div>
           <div class="meal-grid" id="explore-meal-grid"></div>
         </div>
+      </main>
+    </section>
+
+    <!-- ==================== CAMPUS STALLS DIRECTORY ==================== -->
+    <section class="view" id="view-stalls" aria-label="Campus Stalls">
+      <header class="top-header">
+        <span class="header-spacer" aria-hidden="true"></span>
+        <h1 class="header-title">Campus Stalls</h1>
+        <span class="header-spacer" aria-hidden="true"></span>
+      </header>
+
+      <main class="view-main">
+        <p class="stalls-intro">Verified student stalls, nearest first. Tap a meal to see details.</p>
+        <div class="stalls-list" id="stalls-list"></div>
       </main>
     </section>
 
@@ -435,43 +452,8 @@
       </header>
 
       <main class="view-main">
-        <!-- Signed-Out Gate -->
-        <div class="profile-gate" id="profile-signed-out">
-          <div class="profile-gate-card">
-            <h2 class="profile-gate-title">Sign in to access your profile</h2>
-            <p class="profile-gate-desc">
-              Save your dietary preferences, default campus cafeteria, and meal notifications in one place.
-            </p>
-
-            <ul class="profile-gate-perks" aria-label="Account benefits">
-              <li>
-                <span class="material-symbols-outlined" aria-hidden="true">restaurant_menu</span>
-                <span>Personalize Halal &amp; dietary filters</span>
-              </li>
-              <li>
-                <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
-                <span>Set your default campus cafeteria</span>
-              </li>
-              <li>
-                <span class="material-symbols-outlined" aria-hidden="true">notifications_active</span>
-                <span>Manage order pass &amp; deal alerts</span>
-              </li>
-            </ul>
-
-            <div class="profile-gate-actions">
-              <button type="button" class="profile-gate-btn profile-gate-btn--primary" id="btn-profile-signin">
-                <span>Sign In</span>
-                <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
-              </button>
-              <button type="button" class="profile-gate-btn profile-gate-btn--secondary" id="btn-profile-signup">
-                <span>Create an Account</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Signed-In Profile Content -->
-        <div id="profile-signed-in" hidden>
+        <!-- Profile content (the gate in js/core/gate.js only lets signed-in students here) -->
+        <div id="profile-signed-in">
           <!-- Open Profile Header (No Container) -->
           <div class="profile-header-open">
             <div class="profile-initials-circle" id="profile-initials">AH</div>
@@ -552,6 +534,9 @@
     <!-- ==================== VIEW 6: SIGN IN ==================== -->
     <section class="view auth-view" id="view-signin" aria-label="Sign In">
       <header class="top-header top-header--auth">
+        <button type="button" class="circle-btn" data-nav="welcome" aria-label="Back to onboarding">
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+        </button>
         <span class="header-title">Sign In</span>
         <span class="header-spacer" aria-hidden="true"></span>
       </header>
@@ -578,7 +563,6 @@
 
           <div class="auth-card">
             <form class="auth-form" id="signin-form" action="#explore" method="post">
-              <div class="auth-error" id="signin-error" role="alert" aria-live="polite"></div>
 
               <div class="field">
                 <label for="signin-role">Role</label>
@@ -651,8 +635,8 @@
     <!-- ==================== VIEW 7: SIGN UP ==================== -->
     <section class="view auth-view" id="view-signup" aria-label="Sign Up">
       <header class="top-header top-header--auth">
-        <button type="button" class="circle-btn" data-nav="signin" aria-label="Back to Sign In">
-          <span class="material-symbols-outlined">arrow_back</span>
+        <button type="button" class="circle-btn" data-nav="welcome" aria-label="Back to onboarding">
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
         </button>
         <span class="header-title">Create Account</span>
         <span class="header-spacer" aria-hidden="true"></span>
@@ -667,7 +651,6 @@
 
           <div class="auth-card">
             <form class="auth-form" id="signup-form" action="#explore" method="post">
-              <div class="auth-error" id="signup-error" role="alert" aria-live="polite"></div>
 
               <div class="field">
                 <label for="signup-name">Full Name</label>
@@ -760,7 +743,6 @@
 
           <div class="auth-card">
             <form class="auth-form" id="reset-form" novalidate>
-              <div class="auth-error" id="reset-error" role="alert" aria-live="polite"></div>
 
               <div class="field">
                 <label for="reset-current">Current Password</label>
@@ -838,7 +820,6 @@
             <!-- Step 1: email -->
             <div class="auth-step" id="forgot-step-email">
               <form class="auth-form" id="forgot-email-form" novalidate>
-                <div class="auth-error" id="forgot-email-error" role="alert" aria-live="polite"></div>
 
                 <div class="field">
                   <label for="forgot-email">University Email</label>
@@ -860,7 +841,6 @@
             <div class="auth-step" id="forgot-step-reset" hidden>
               <form class="auth-form" id="forgot-reset-form" novalidate>
                 <p class="auth-hint auth-demo-code" id="forgot-demo-code" role="status" aria-live="polite"></p>
-                <div class="auth-error" id="forgot-reset-error" role="alert" aria-live="polite"></div>
 
                 <div class="field">
                   <label for="forgot-code">6-digit Code</label>
@@ -919,12 +899,71 @@
       </main>
     </section>
 
+    <!-- ==================== WELCOME (FIRST VISIT) ==================== -->
+    <section class="view auth-view" id="view-welcome" aria-label="Welcome">
+      <main class="view-main auth-main onboard-main">
+        <div class="auth-content onboard-content">
+          <div class="auth-card onboard-card">
+            <div class="onboard-track" id="onboard-track" aria-roledescription="carousel" aria-label="About MakanPintar">
+              <div class="onboard-slide" role="group" aria-roledescription="slide" aria-label="1 of 5">
+                <div class="onboard-icon"><span class="material-symbols-outlined" aria-hidden="true">verified</span></div>
+                <h1 class="onboard-title">Eat well on a student budget</h1>
+                <p class="onboard-text">Find verified campus meals under RM5, with prices checked by the stalls.</p>
+              </div>
+              <div class="onboard-slide" role="group" aria-roledescription="slide" aria-label="2 of 5">
+                <div class="onboard-icon"><span class="material-symbols-outlined" aria-hidden="true">storefront</span></div>
+                <h2 class="onboard-title">Every stall on campus</h2>
+                <p class="onboard-text">See which stalls are open now, what they serve and how to find them.</p>
+              </div>
+              <div class="onboard-slide" role="group" aria-roledescription="slide" aria-label="3 of 5">
+                <div class="onboard-icon"><span class="material-symbols-outlined" aria-hidden="true">swap_horiz</span></div>
+                <h2 class="onboard-title">Swap and save</h2>
+                <p class="onboard-text">Smart Swap finds the same food for less at a stall nearby.</p>
+              </div>
+              <div class="onboard-slide" role="group" aria-roledescription="slide" aria-label="4 of 5">
+                <div class="onboard-icon"><span class="material-symbols-outlined" aria-hidden="true">receipt_long</span></div>
+                <h2 class="onboard-title">Skip the lunch queue</h2>
+                <p class="onboard-text">Order ahead, get a pass and collect when the stall says it is ready.</p>
+              </div>
+              <div class="onboard-slide" role="group" aria-roledescription="slide" aria-label="5 of 5">
+                <div class="onboard-icon"><span class="material-symbols-outlined" aria-hidden="true">notifications_active</span></div>
+                <h2 class="onboard-title">Know when it is ready</h2>
+                <p class="onboard-text">Follow your order from accepted to ready, and get an alert when it is time to collect.</p>
+              </div>
+            </div>
+
+            <div class="onboard-dots" id="onboard-dots" role="group" aria-label="Choose a slide">
+              <button type="button" class="onboard-dot active" data-slide="0" aria-label="Slide 1" aria-current="true"></button>
+              <button type="button" class="onboard-dot" data-slide="1" aria-label="Slide 2"></button>
+              <button type="button" class="onboard-dot" data-slide="2" aria-label="Slide 3"></button>
+              <button type="button" class="onboard-dot" data-slide="3" aria-label="Slide 4"></button>
+              <button type="button" class="onboard-dot" data-slide="4" aria-label="Slide 5"></button>
+            </div>
+
+            <button type="button" class="auth-submit-btn" id="btn-welcome-signup">
+              <span class="material-symbols-outlined" style="font-size:18px;">person_add</span>
+              <span>Create account</span>
+            </button>
+            <button type="button" class="campus-id-btn" id="btn-welcome-signin">
+              <span class="material-symbols-outlined">login</span>
+              <span>Sign in</span>
+            </button>
+            <p class="onboard-note">Running a stall? Create an account and choose Vendor.</p>
+          </div>
+        </div>
+      </main>
+    </section>
+
     <!-- ==================== SHARED BOTTOM NAVIGATION ==================== -->
     <nav class="bottom-nav" id="bottom-nav" aria-label="Primary navigation">
       <div class="bottom-nav-inner">
         <button type="button" class="nav-tab active" data-nav="explore">
           <span class="material-symbols-outlined">restaurant</span>
           <span>Explore</span>
+        </button>
+        <button type="button" class="nav-tab" data-nav="stalls">
+          <span class="material-symbols-outlined">storefront</span>
+          <span>Stalls</span>
         </button>
         <button type="button" class="nav-tab" data-nav="swap">
           <span class="material-symbols-outlined">swap_horiz</span>
@@ -1003,14 +1042,21 @@
   </div>
 
   <script src="js/core/data.js"></script>
+  <script src="js/core/stalls.js"></script>
   <script src="js/core/auth-store.js"></script>
+  <script src="js/core/demo-data.js"></script>
+  <script src="js/core/store.js"></script>
   <script src="js/core/skeleton.js"></script>
+  <script src="js/core/gate.js"></script>
   <script src="js/core/app.js"></script>
   <script src="js/pages/explore.js"></script>
   <script src="js/pages/swap.js"></script>
   <script src="js/pages/order.js"></script>
   <script src="js/pages/orders.js"></script>
+  <script src="js/pages/stalls.js"></script>
   <script src="js/pages/profile.js"></script>
+  <script src="js/pages/welcome.js"></script>
+  <script src="js/core/alert-dialog.js"></script>
   <script src="js/pages/auth.js"></script>
 </body>
 

@@ -1,7 +1,8 @@
 /* ==========================================================================
-   MakanPintar — Auth Form Controller
+   MakanPintar: Auth Form Controller
    Sign in, sign up, change password (signed in), forgot password (simulated).
-   Client-only demo: see docs/auth.md for limits. Requires js/core/auth-store.js.
+   Client-only demo: see docs/auth.md for limits.
+   Requires js/core/auth-store.js and js/core/alert-dialog.js.
    Pure Vanilla JS
    ========================================================================== */
 
@@ -10,6 +11,7 @@
 
   const App = window.MakanApp || null;
   const Auth = window.MakanAuth;
+  const Dialog = window.MakanDialog || null;
   if (!Auth) return;
 
   const RESET_CODE_KEY = 'mp_reset_code';
@@ -182,17 +184,37 @@
     }
   }
 
-  function showError(errBox, message, field) {
-    errBox.textContent = message;
-    errBox.classList.add('visible');
-    if (field) {
-      field.setAttribute('aria-invalid', 'true');
-      field.focus();
-    }
+  /**
+   * Build the error reporter for one form. Errors surface in an alert dialog;
+   * the offending field is marked invalid and refocused once the dialog closes.
+   * @param {string} defaultTitle Heading used when a call does not give one.
+   * @returns {function(string, ?HTMLElement=, Object=): Promise<'action'|'cancel'>}
+   */
+  function makeErrorReporter(defaultTitle) {
+    return function report(message, field, options) {
+      const opts = options || {};
+      if (field) field.setAttribute('aria-invalid', 'true');
+
+      if (!Dialog) {
+        // Fallback for a page that forgot the alert-dialog script.
+        showToast(message);
+        if (field) field.focus();
+        return Promise.resolve('action');
+      }
+
+      return Dialog.open({
+        title: opts.title || defaultTitle,
+        description: message,
+        tone: opts.tone || 'danger',
+        icon: opts.icon,
+        actionLabel: opts.actionLabel || 'Try again',
+        cancelLabel: opts.cancelLabel || null,
+        restoreFocus: field || undefined
+      });
+    };
   }
 
-  function clearErrors(errBox, fields) {
-    errBox.classList.remove('visible');
+  function clearFieldErrors(fields) {
     fields.forEach((f) => f && f.removeAttribute('aria-invalid'));
   }
 
@@ -210,7 +232,7 @@
     const emailInput = document.getElementById('signin-email');
     const passInput = document.getElementById('signin-password');
     const roleSelect = document.getElementById('signin-role');
-    const errBox = document.getElementById('signin-error');
+    const fail = makeErrorReporter('Sign in failed');
     const submitBtn = document.getElementById('btn-signin-submit');
     const btnText = document.getElementById('signin-btn-text');
     const btnIcon = submitBtn.querySelector('.material-symbols-outlined');
@@ -222,32 +244,72 @@
     }
 
     function showNoAccountError(email) {
-      showError(errBox, 'No account found for ' + email + '. ', emailInput);
-      const link = document.createElement('a');
-      link.className = 'text-link-green';
-      link.textContent = 'Sign up?';
-      if (App) {
-        link.href = '#signup';
-        link.dataset.nav = 'signup';
-      } else {
-        link.href = 'signup.html';
-      }
-      errBox.appendChild(link);
+      fail('We could not find an account for ' + email + '.', emailInput, {
+        title: 'No account found',
+        icon: 'person_search',
+        actionLabel: 'Try again',
+        cancelLabel: 'Create an account'
+      }).then((result) => {
+        if (result === 'cancel') go('signup', 'signup.html');
+      });
     }
 
     [emailInput, passInput].forEach((el) => {
-      el.addEventListener('input', () => clearErrors(errBox, [emailInput, passInput]));
+      el.addEventListener('input', () => clearFieldErrors([emailInput, passInput]));
     });
 
-    document.getElementById('btn-campus-id').addEventListener('click', () => {
-      clearErrors(errBox, [emailInput, passInput]);
-      emailInput.value = Auth.DEMO_ACCOUNT.email;
-      passInput.value = Auth.DEMO_ACCOUNT.password;
-      roleSelect.value = Auth.DEMO_ACCOUNT.role;
+    function fillDemo(demo, message) {
+      clearFieldErrors([emailInput, passInput]);
+      emailInput.value = demo.email;
+      passInput.value = demo.password;
+      roleSelect.value = demo.role;
       roleSelect.dispatchEvent(new Event('change', { bubbles: true }));
-      showToast('Campus ID filled — tap Sign In to continue');
+      showToast(message);
       emailInput.focus();
+    }
+
+    const campusBtn = document.getElementById('btn-campus-id');
+    campusBtn.addEventListener('click', () => {
+      fillDemo(Auth.DEMO_ACCOUNT, 'Campus ID filled. Tap Sign In to continue');
     });
+
+    // Prototype only: one-tap demo logins for each role.
+    if (!document.getElementById('auth-demo-accounts')) {
+      const box = document.createElement('div');
+      box.className = 'auth-demo-accounts';
+      box.id = 'auth-demo-accounts';
+      const label = document.createElement('span');
+      label.className = 'auth-demo-label';
+      label.textContent = 'Demo accounts';
+      box.appendChild(label);
+      const row = document.createElement('div');
+      row.className = 'auth-demo-row';
+      Auth.DEMO_ACCOUNTS.forEach((demo) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'auth-demo-btn';
+        btn.textContent = demo.role;
+        btn.title = demo.email + ' / ' + demo.password;
+        btn.addEventListener('click', () => fillDemo(demo, demo.role + ' demo filled. Tap Sign In'));
+        row.appendChild(btn);
+      });
+      box.appendChild(row);
+      campusBtn.after(box);
+    }
+
+    // A message left by a page that signed this tab out (e.g. account suspended).
+    function showPendingNotice() {
+      let notice = null;
+      try {
+        notice = sessionStorage.getItem('mp_signin_notice');
+        sessionStorage.removeItem('mp_signin_notice');
+      } catch {
+        notice = null;
+      }
+      if (notice) fail(notice, null, { title: 'Signed out', icon: 'logout', actionLabel: 'Got it' });
+    }
+    showPendingNotice();
+    if (App) App.register('signin', showPendingNotice);
 
     document.getElementById('btn-signin-back')?.addEventListener('click', () => {
       Auth.clearPostLoginTarget();
@@ -260,7 +322,7 @@
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      clearErrors(errBox, [emailInput, passInput]);
+      clearFieldErrors([emailInput, passInput]);
 
       const email = emailInput.value.trim().toLowerCase();
       const password = passInput.value;
@@ -269,6 +331,7 @@
       btnText.textContent = 'Signing in...';
       if (btnIcon) btnIcon.textContent = 'hourglass_top';
 
+      let sessionUser = null;
       try {
         await window.MakanAuthReady;
         const existing = Auth.findUser(email);
@@ -282,19 +345,51 @@
         const ok = await Auth.verifyPassword(existing, password);
         if (!ok) {
           resetButton();
-          showError(errBox, 'Incorrect password for ' + email + '.', passInput);
+          fail('The password for ' + email + ' does not match our records.', passInput, {
+            title: 'Incorrect password',
+            icon: 'lock',
+            cancelLabel: 'Reset password'
+          }).then((result) => {
+            if (result === 'cancel') go('forgot-password', 'forgot-password.html');
+          });
+          return;
+        }
+
+        if (Auth.statusOf(existing) === 'suspended') {
+          resetButton();
+          fail('Contact the campus admin for help getting it back.', null, {
+            title: 'Account suspended',
+            icon: 'block',
+            actionLabel: 'Got it'
+          });
+          return;
+        }
+
+        // The chosen role must match the account.
+        if (roleSelect.value !== existing.role) {
+          resetButton();
+          const article = existing.role === 'Admin' ? 'an' : 'a';
+          fail(
+            'This is ' + article + ' ' + existing.role + ' account. Choose "' + existing.role + '" as your role.',
+            null,
+            { title: 'Wrong role selected', icon: 'badge', actionLabel: 'Change role' }
+          ).then(() => {
+            roleSelect.value = existing.role;
+            roleSelect.dispatchEvent(new Event('change', { bubbles: true }));
+          });
           return;
         }
 
         // Upgrade a legacy plain-text account to a salted hash.
         if (!existing.hash) await Auth.setPassword(existing.email, password);
 
-        const sessionUser = { name: existing.name, email: existing.email, role: existing.role };
+        sessionUser = { name: existing.name, email: existing.email, role: existing.role };
         Auth.saveSession(sessionUser);
+        if (sessionUser.role === 'Student') window.MakanStore?.migrateLegacyOrders(sessionUser.email);
         if (App) App.state.user = sessionUser;
       } catch (err) {
         resetButton();
-        showError(errBox, toFriendlyError(err));
+        fail(toFriendlyError(err));
         return;
       }
 
@@ -302,9 +397,16 @@
       if (btnIcon) btnIcon.textContent = 'check_circle';
 
       setTimeout(() => {
+        // Vendors and admins have their own pages.
+        if (sessionUser.role !== 'Student') {
+          Auth.clearPostLoginTarget();
+          window.location.href = Auth.homeFor(sessionUser.role);
+          return;
+        }
         if (App) {
           form.reset();
           resetButton();
+          App.reloadOrders();
           App.refreshView('explore');
           App.refreshView('profile');
           App.navigate(Auth.consumePostLoginTarget(App.state.previousView || 'explore'));
@@ -328,45 +430,65 @@
     const roleSelect = document.getElementById('signup-role');
     const passInput = document.getElementById('signup-password');
     const confirmInput = document.getElementById('signup-confirm');
-    const errBox = document.getElementById('signup-error');
+    const fail = makeErrorReporter('Could not create account');
     const submitBtn = document.getElementById('btn-signup-submit');
     const btnText = document.getElementById('signup-btn-text');
     const fields = [nameInput, emailInput, passInput, confirmInput];
 
     [nameInput, emailInput, passInput, confirmInput].forEach((el) => {
-      el.addEventListener('input', () => clearErrors(errBox, fields));
+      el.addEventListener('input', () => clearFieldErrors(fields));
     });
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      clearErrors(errBox, fields);
+      clearFieldErrors(fields);
 
       const name = nameInput.value.trim();
       const email = emailInput.value.trim().toLowerCase();
       const role = roleSelect.value;
       const password = passInput.value;
 
+      // Admin accounts are seeded only; nobody can sign up as one.
+      if (role !== 'Student' && role !== 'Vendor') {
+        fail('Admin accounts are created by the campus team. Please choose Student or Vendor.', null, {
+          title: 'Role not available',
+          icon: 'badge'
+        });
+        return;
+      }
+
       if (!name || !email) {
-        showError(errBox, 'Please fill in your full name and university email.', nameInput);
+        fail('Please fill in your full name and university email.', nameInput, {
+          title: 'Missing details',
+          icon: 'edit_note'
+        });
         return;
       }
 
       if (password.length < MIN_PASS) {
-        showError(errBox, 'Password must be at least ' + MIN_PASS + ' characters.', passInput);
+        fail('Password must be at least ' + MIN_PASS + ' characters.', passInput, {
+          title: 'Password too short',
+          icon: 'lock'
+        });
         return;
       }
 
       if (password !== confirmInput.value) {
-        showError(errBox, 'Passwords do not match. Please try again.', confirmInput);
+        fail('The two passwords do not match. Please re-enter them.', confirmInput, {
+          title: 'Passwords do not match',
+          icon: 'lock'
+        });
         return;
       }
 
       if (Auth.findUser(email)) {
-        showError(
-          errBox,
-          'An account with this university email already exists. Please sign in.',
-          emailInput
-        );
+        fail('An account with this university email already exists.', emailInput, {
+          title: 'Email already registered',
+          icon: 'mark_email_read',
+          cancelLabel: 'Sign in instead'
+        }).then((result) => {
+          if (result === 'cancel') go('signin', 'signin.html');
+        });
         return;
       }
 
@@ -377,7 +499,7 @@
       try {
         const creds = await Auth.createCredentials(password);
         const users = Auth.loadUsers();
-        users.push({ name, email, role, salt: creds.salt, hash: creds.hash });
+        users.push({ name, email, role, status: 'active', createdAt: Date.now(), salt: creds.salt, hash: creds.hash });
         Auth.saveUsers(users);
         sessionUser = { name, email, role };
         Auth.saveSession(sessionUser);
@@ -385,17 +507,24 @@
       } catch (err) {
         submitBtn.disabled = false;
         btnText.textContent = 'Create Account';
-        showError(errBox, toFriendlyError(err));
+        fail(toFriendlyError(err));
         return;
       }
 
       btnText.textContent = 'Welcome to MakanPintar!';
 
       setTimeout(() => {
+        // New vendors go straight to stall registration.
+        if (role !== 'Student') {
+          Auth.clearPostLoginTarget();
+          window.location.href = Auth.homeFor(role);
+          return;
+        }
         if (App) {
           form.reset();
           submitBtn.disabled = false;
           btnText.textContent = 'Create Account';
+          App.reloadOrders();
           App.refreshView('explore');
           App.refreshView('profile');
           App.navigate(Auth.consumePostLoginTarget('explore'));
@@ -405,6 +534,24 @@
         }
       }, 400);
     });
+
+    // Preselect a role chosen on the Welcome page ("I'm a student" / "I'm a vendor").
+    function applyPendingRole() {
+      let role = null;
+      try {
+        role = sessionStorage.getItem('mp_signup_role');
+        sessionStorage.removeItem('mp_signup_role');
+      } catch {
+        role = null;
+      }
+      if (!role || !Array.from(roleSelect.options).some((o) => o.value === role)) return;
+      roleSelect.value = role;
+      // The custom role dropdown listens for 'change' to update its label.
+      roleSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    if (App) App.register('signup', applyPendingRole);
+    else applyPendingRole();
   }
 
   /* ------------------------------------------------------------------ */
@@ -420,10 +567,17 @@
       return;
     }
 
+    // Standalone page: "Back to Profile" goes to the signed-in role's own profile tab.
+    const startSession = Auth.getValidSessionUser();
+    const profileUrl = (startSession ? Auth.homeFor(startSession.role) : 'index.html') + '#profile';
+    if (!App) {
+      document.querySelectorAll('[data-profile-back]').forEach((a) => { a.href = profileUrl; });
+    }
+
     const currentInput = document.getElementById('reset-current');
     const newInput = document.getElementById('reset-new');
     const confirmInput = document.getElementById('reset-confirm');
-    const errBox = document.getElementById('reset-error');
+    const fail = makeErrorReporter('Could not change password');
     const submitBtn = document.getElementById('btn-reset-submit');
     const btnText = document.getElementById('reset-btn-text');
     const btnIcon = submitBtn.querySelector('.material-symbols-outlined');
@@ -436,12 +590,12 @@
     }
 
     fields.forEach((el) => {
-      el.addEventListener('input', () => clearErrors(errBox, fields));
+      el.addEventListener('input', () => clearFieldErrors(fields));
     });
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      clearErrors(errBox, fields);
+      clearFieldErrors(fields);
 
       const currentPass = currentInput.value;
       const newPass = newInput.value;
@@ -449,27 +603,43 @@
 
       const session = Auth.getValidSessionUser();
       if (!session) {
-        showError(errBox, 'Please sign in to change your password.');
+        fail('Please sign in to change your password.', null, {
+          title: 'Not signed in',
+          icon: 'login',
+          actionLabel: 'Sign in'
+        }).then(() => go('signin', 'signin.html'));
         return;
       }
 
       if (!currentPass) {
-        showError(errBox, 'Please enter your current password.', currentInput);
+        fail('Please enter your current password.', currentInput, {
+          title: 'Current password required',
+          icon: 'lock'
+        });
         return;
       }
 
       if (newPass.length < MIN_PASS) {
-        showError(errBox, 'Password must be at least ' + MIN_PASS + ' characters.', newInput);
+        fail('Password must be at least ' + MIN_PASS + ' characters.', newInput, {
+          title: 'Password too short',
+          icon: 'lock'
+        });
         return;
       }
 
       if (newPass !== confirmPass) {
-        showError(errBox, 'Passwords do not match. Please try again.', confirmInput);
+        fail('The two passwords do not match. Please re-enter them.', confirmInput, {
+          title: 'Passwords do not match',
+          icon: 'lock'
+        });
         return;
       }
 
       if (newPass === currentPass) {
-        showError(errBox, 'New password must be different from the current one.', newInput);
+        fail('Your new password must be different from the current one.', newInput, {
+          title: 'Choose a new password',
+          icon: 'lock_reset'
+        });
         return;
       }
 
@@ -481,18 +651,24 @@
         const account = Auth.findUser(session.email);
         if (!account || !(await Auth.verifyPassword(account, currentPass))) {
           resetButton();
-          showError(errBox, 'Current password is incorrect.', currentInput);
+          fail('Your current password is incorrect.', currentInput, {
+            title: 'Incorrect password',
+            icon: 'lock'
+          });
           return;
         }
         const updated = await Auth.setPassword(account.email, newPass);
         if (!updated) {
           resetButton();
-          showError(errBox, 'Could not update your password. Please sign in again.');
+          fail('We could not update your password. Please sign in again.', null, {
+            title: 'Update failed',
+            actionLabel: 'Sign in'
+          }).then(() => go('signin', 'signin.html'));
           return;
         }
       } catch (err) {
         resetButton();
-        showError(errBox, toFriendlyError(err));
+        fail(toFriendlyError(err));
         return;
       }
 
@@ -503,7 +679,7 @@
       setTimeout(() => {
         form.reset();
         resetButton();
-        go('profile', 'index.html#profile');
+        go('profile', profileUrl);
       }, 650);
     });
   }
@@ -540,11 +716,10 @@
     if (!emailForm || !resetForm) return;
 
     const emailInput = document.getElementById('forgot-email');
-    const emailErr = document.getElementById('forgot-email-error');
     const codeInput = document.getElementById('forgot-code');
     const newInput = document.getElementById('forgot-new');
     const confirmInput = document.getElementById('forgot-confirm');
-    const resetErr = document.getElementById('forgot-reset-error');
+    const fail = makeErrorReporter('Could not reset password');
     const demoBanner = document.getElementById('forgot-demo-code');
     const stepEmail = document.getElementById('forgot-step-email');
     const stepReset = document.getElementById('forgot-step-reset');
@@ -561,14 +736,14 @@
       saveResetCode(null);
       emailForm.reset();
       resetForm.reset();
-      clearErrors(emailErr, [emailInput]);
-      clearErrors(resetErr, resetFields);
+      clearFieldErrors([emailInput]);
+      clearFieldErrors(resetFields);
       showStep('email');
     }
 
-    emailInput.addEventListener('input', () => clearErrors(emailErr, [emailInput]));
+    emailInput.addEventListener('input', () => clearFieldErrors([emailInput]));
     resetFields.forEach((el) => {
-      el.addEventListener('input', () => clearErrors(resetErr, resetFields));
+      el.addEventListener('input', () => clearFieldErrors(resetFields));
     });
 
     document.getElementById('btn-forgot-change-email')?.addEventListener('click', backToEmailStep);
@@ -576,11 +751,14 @@
 
     emailForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      clearErrors(emailErr, [emailInput]);
+      clearFieldErrors([emailInput]);
 
       const email = emailInput.value.trim().toLowerCase();
       if (!email) {
-        showError(emailErr, 'Please enter your university email.', emailInput);
+        fail('Please enter your university email so we can send a reset code.', emailInput, {
+          title: 'Email required',
+          icon: 'school'
+        });
         return;
       }
 
@@ -599,7 +777,7 @@
 
     resetForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      clearErrors(resetErr, resetFields);
+      clearFieldErrors(resetFields);
 
       const saved = loadResetCode();
       const code = codeInput.value.trim();
@@ -607,30 +785,49 @@
       const confirmPass = confirmInput.value;
 
       if (!saved) {
-        showError(resetErr, 'No reset code found. Please request a new one.');
+        fail('We could not find a reset code for this session.', null, {
+          title: 'No reset code',
+          icon: 'mail',
+          actionLabel: 'Request a new code'
+        }).then(backToEmailStep);
         return;
       }
 
       if (saved.attempts >= RESET_CODE_MAX_ATTEMPTS) {
         saveResetCode(null);
-        showError(resetErr, 'Too many incorrect attempts. Please request a new code.');
+        fail('Too many incorrect attempts. Please request a new code.', null, {
+          title: 'Code locked',
+          icon: 'timer_off',
+          actionLabel: 'Request a new code'
+        }).then(backToEmailStep);
         return;
       }
 
       if (code !== saved.code) {
         saved.attempts += 1;
         saveResetCode(saved);
-        showError(resetErr, 'Incorrect code. Please try again.', codeInput);
+        const left = RESET_CODE_MAX_ATTEMPTS - saved.attempts;
+        fail(
+          'That code is not correct. ' + left + ' ' + (left === 1 ? 'attempt' : 'attempts') + ' left.',
+          codeInput,
+          { title: 'Incorrect code', icon: 'pin' }
+        );
         return;
       }
 
       if (newPass.length < MIN_PASS) {
-        showError(resetErr, 'Password must be at least ' + MIN_PASS + ' characters.', newInput);
+        fail('Password must be at least ' + MIN_PASS + ' characters.', newInput, {
+          title: 'Password too short',
+          icon: 'lock'
+        });
         return;
       }
 
       if (newPass !== confirmPass) {
-        showError(resetErr, 'Passwords do not match. Please try again.', confirmInput);
+        fail('The two passwords do not match. Please re-enter them.', confirmInput, {
+          title: 'Passwords do not match',
+          icon: 'lock'
+        });
         return;
       }
 
@@ -644,13 +841,21 @@
           saveResetCode(null);
           resetSubmit.disabled = false;
           resetBtnText.textContent = 'Reset Password';
-          showError(resetErr, 'No account found for ' + saved.email + '. Please check the email or sign up.');
+          fail('We could not find an account for ' + saved.email + '. Check the email or sign up.', null, {
+            title: 'No account found',
+            icon: 'person_search',
+            actionLabel: 'Try another email',
+            cancelLabel: 'Create an account'
+          }).then((result) => {
+            if (result === 'cancel') go('signup', 'signup.html');
+            else backToEmailStep();
+          });
           return;
         }
       } catch (err) {
         resetSubmit.disabled = false;
         resetBtnText.textContent = 'Reset Password';
-        showError(resetErr, toFriendlyError(err));
+        fail(toFriendlyError(err));
         return;
       }
 

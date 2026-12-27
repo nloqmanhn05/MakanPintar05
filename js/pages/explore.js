@@ -1,5 +1,5 @@
 /* ==========================================================================
-   MakanPintar — Explore Page Module (index.html)
+   MakanPintar: Explore Page Module (index.html)
    ========================================================================== */
 
 (function () {
@@ -41,7 +41,11 @@
     if (!grid) return;
     const q = state.searchQuery.trim().toLowerCase();
 
-    const pool = q ? DATA.meals : DATA.meals.filter((m) => m.section === 'explore' || state.maxBudget <= 5);
+    // Approved vendor stalls' items come first, then the listed campus meals.
+    const vendorMeals = window.MakanStore ? window.MakanStore.listPublicMeals() : [];
+    const allMeals = vendorMeals.concat(DATA.meals);
+
+    const pool = q ? allMeals : allMeals.filter((m) => m.section === 'explore' || state.maxBudget <= 5);
     const filtered = pool.filter((meal) => {
       const withinBudget = meal.price <= state.maxBudget;
       const matchesQuery =
@@ -54,7 +58,7 @@
     });
 
     const displayList = !q && state.maxBudget === 999
-      ? DATA.meals.filter((m) => m.section === 'explore')
+      ? allMeals.filter((m) => m.section === 'explore')
       : filtered;
 
     const countEl = document.getElementById('explore-meal-count');
@@ -79,19 +83,19 @@
       <article class="meal-card">
         <div>
           <div class="meal-img-wrap">
-            <img src="${meal.image}" alt="${escapeHtml(meal.fullName)}" loading="lazy">
+            <img src="${escapeHtml(meal.image)}" alt="${escapeHtml(meal.fullName)}" loading="lazy">
           </div>
           <div class="meal-body">
             <h3 class="meal-title">${escapeHtml(meal.name)}</h3>
             <p class="meal-stall">
               <span class="material-symbols-outlined">storefront</span>
-              <span>${escapeHtml(meal.stall)}</span>
+              <span>${escapeHtml(meal.stall)}${meal.source === 'vendor' && !meal.isOpen ? ' · Closed' : ''}</span>
             </p>
             <div class="meal-price">${formatRM(meal.price, true)}</div>
           </div>
         </div>
         <div class="meal-footer">
-          <button type="button" class="btn-order-card" data-open-meal="${meal.id}">
+          <button type="button" class="btn-order-card" data-open-meal="${escapeHtml(meal.id)}">
             <span class="material-symbols-outlined">receipt_long</span>
             <span>Order Card</span>
           </button>
@@ -134,7 +138,7 @@
     document.getElementById('sheet-title').textContent = state.user.name;
     document.getElementById('sheet-subtitle').textContent = state.user.role + ' · ' + state.user.email;
     const list = document.getElementById('sheet-list');
-    const activeCount = state.orders.filter((o) => o.status === 'active').length;
+    const activeCount = state.orders.filter(App.isOpenOrder).length;
     list.innerHTML = `
       <button type="button" class="sheet-option" id="btn-sheet-pass">
         <span>${activeCount > 0 ? `View My Orders (${activeCount} active)` : 'No active order pass yet'}</span>

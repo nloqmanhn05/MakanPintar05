@@ -188,6 +188,21 @@ img {
   letter-spacing: -0.01em;
 }
 
+/* Page titles sit in the exact center of the header, whatever buttons are on either side. */
+.top-header > .header-title,
+.top-header > .console-header-text {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: calc(100% - 120px);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
 .header-spacer {
   width: 40px;
   height: 40px;
@@ -294,6 +309,16 @@ img {
   position: relative;
 }
 
+.avatar-icon {
+  font-size: 24px;
+  color: var(--text-variant);
+  transition: color 0.15s ease;
+}
+
+.avatar-btn:hover .avatar-icon {
+  color: var(--brand);
+}
+
 .avatar-img {
   width: 32px;
   height: 32px;
@@ -381,12 +406,33 @@ img {
   position: relative;
 }
 
-.nav-tab[hidden] {
-  display: none;
-}
-
 .nav-tab .material-symbols-outlined {
   font-size: 22px;
+}
+
+/* Student-only tabs for guests, vendors and admins */
+.nav-tab .nav-lock {
+  display: none;
+  position: absolute;
+  top: 2px;
+  left: calc(50% + 6px);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--surface-low);
+  color: var(--outline);
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+}
+
+.nav-tab--locked .nav-lock {
+  display: block;
+}
+
+.nav-tab--locked .nav-badge,
+.nav-tab--locked .nav-badge.visible {
+  display: none;
 }
 
 .nav-tab span:last-child {
@@ -640,6 +686,15 @@ img {
   background: var(--brand-light);
 }
 
+.sheet-option.feature-teaser {
+  cursor: default;
+  font-weight: 500;
+}
+
+.sheet-option.feature-teaser:hover {
+  background: var(--surface-low);
+}
+
 .sheet-option.selected {
   background: var(--brand-light);
   color: var(--secondary-text);
@@ -696,6 +751,155 @@ img {
   to {
     transform: rotate(360deg);
   }
+}
+
+
+/* ==========================================================================
+   Alert Dialog (js/core/alert-dialog.js)
+   ========================================================================== */
+.alert-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 18, 0.58);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: alertDialogFade 0.16s ease-out;
+}
+
+@keyframes alertDialogFade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.alert-dialog-overlay.open {
+  display: flex;
+}
+
+.alert-dialog-content {
+  width: 100%;
+  max-width: 340px;
+  background: var(--surface);
+  border-radius: var(--radius-xl);
+  padding: 24px 22px 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  animation: bounceIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.alert-dialog-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.alert-dialog-icon {
+  width: 56px;
+  height: 56px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--brand-light);
+  color: var(--brand);
+}
+
+.alert-dialog-icon .material-symbols-outlined {
+  font-size: 30px;
+  font-variation-settings: 'FILL' 1;
+}
+
+.alert-dialog-overlay[data-tone="danger"] .alert-dialog-icon {
+  background: #ffdad6;
+  color: #93000a;
+}
+
+.alert-dialog-overlay[data-tone="warning"] .alert-dialog-icon {
+  background: #fdf0d5;
+  color: #8a5300;
+}
+
+.alert-dialog-title {
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--text-charcoal);
+}
+
+.alert-dialog-description {
+  font-size: 13.5px;
+  line-height: 20px;
+  color: #3d4a3d;
+}
+
+.alert-dialog-description[hidden] {
+  display: none;
+}
+
+.alert-dialog-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.alert-dialog-action {
+  width: 100%;
+  height: 48px;
+  border-radius: var(--radius-full);
+  background: var(--brand);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: var(--shadow-btn);
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.alert-dialog-action:hover {
+  background: var(--brand-hover);
+}
+
+.alert-dialog-action:active {
+  transform: scale(0.98);
+}
+
+.alert-dialog-cancel {
+  width: 100%;
+  height: 42px;
+  border-radius: var(--radius-full);
+  background: var(--surface-low);
+  color: var(--outline);
+  font-size: 13.5px;
+  font-weight: 700;
+  transition: background 0.15s ease;
+}
+
+.alert-dialog-cancel:hover {
+  background: var(--surface-high);
+}
+
+.alert-dialog-cancel[hidden] {
+  display: none;
+}
+
+.alert-dialog-action:focus-visible,
+.alert-dialog-cancel:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
 }
 
 
