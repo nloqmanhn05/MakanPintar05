@@ -12,8 +12,6 @@ A campus meal finder where **students** find cheap verified meals and order ahea
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/Vanilla_JS-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![No build](https://img.shields.io/badge/build-none-00B14F?style=for-the-badge)
-![No backend](https://img.shields.io/badge/backend-none_(localStorage)-00B14F?style=for-the-badge)
 
 <br>
 
