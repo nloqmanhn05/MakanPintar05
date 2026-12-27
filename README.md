@@ -62,26 +62,16 @@ python -m http.server 8000
 
 Then open the URL that is printed (for Python: <http://localhost:8000>).
 
-<details>
-<summary><b>Start from a clean slate</b></summary>
-
-<br>
+### Start from a clean slate
 
 DevTools → **Application** → **Storage** → **Clear site data**, then reload.
 The demo accounts and the 30 days of demo data are recreated automatically.
 
-</details>
-
-<details>
-<summary><b>Try two roles at once</b></summary>
-
-<br>
+### Try two roles at once
 
 Open **two tabs** side by side. Each tab has its own sign-in (the session lives in
 `sessionStorage`), while the data is shared (`localStorage`). Changes in one tab show up live
 in the other: approve a stall as admin and watch the vendor's tabs unlock.
-
-</details>
 
 <p align="right"><a href="#makanpintar">Back to top</a></p>
 
@@ -97,10 +87,9 @@ These accounts are also available as one-tap buttons on the sign-in page.
 | **Vendor** | `vendor@makanpintar.my` | `vendor1234` | `vendor.html` |
 | **Admin** | `admin@makanpintar.my` | `admin1234` | `admin.html` |
 
-<details>
-<summary><b>Extra demo vendors</b> (password <code>demo1234</code>)</summary>
+### Extra demo vendors
 
-<br>
+All of these use the password `demo1234`.
 
 | Name | Email |
 | :-- | :-- |
@@ -111,8 +100,6 @@ These accounts are also available as one-tap buttons on the sign-in page.
 
 Their stalls are in different approval states, so the admin's Manage tab has something to review.
 
-</details>
-
 > [!NOTE]
 > Sign-up offers **Student** or **Vendor** only. Admin accounts exist only as seeded demo accounts.
 
@@ -122,48 +109,37 @@ Their stalls are in different approval states, so the admin's Manage tab has som
 
 ## Features
 
-Click a role to see what it can do.
+### Students
 
-<details open>
-<summary><h3>Students</h3></summary>
+| Feature | What it does |
+| :-- | :-- |
+| **Explore** | Browse verified meals from approved, open stalls across campus cafeterias. |
+| **Price & Distance Swap** | Compare a meal with cheaper or closer alternatives before ordering. |
+| **Order Card** | Choose quantity and add-ons, see the total, and send the order to the stall. |
+| **My Orders** | Follow each order live: waiting → accepted → preparing → ready → collected. Cancel before the stall accepts. |
+| **Campus Stalls** | See every stall per cafeteria, with open or closed status. |
+| **Help & Feedback** | Report a problem to the admin by category (food quality, pricing, hygiene...). |
 
-| | Feature | What it does |
-| :-: | :-- | :-- |
-| | **Explore** | Browse verified meals from approved, open stalls across campus cafeterias. |
-| | **Price & Distance Swap** | Compare a meal with cheaper or closer alternatives before ordering. |
-| | **Order Card** | Choose quantity and add-ons, see the total, and send the order to the stall. |
-| | **My Orders** | Follow each order live: waiting → accepted → preparing → ready → collected. Cancel before the stall accepts. |
-| | **Campus Stalls** | See every stall per cafeteria, with open or closed status. |
-| | **Help & Feedback** | Report a problem to the admin by category (food quality, pricing, hygiene...). |
+### Vendors
 
-</details>
+| Feature | What it does |
+| :-- | :-- |
+| **Stall registration** | Register a stall (cafeteria, stall number, hours, phone) and wait for approval. Resubmit after a rejection. |
+| **Orders** | Accept, prepare, mark ready, mark collected, or reject with a reason. A badge shows new orders. |
+| **Menu** | Add, edit and remove items with prices. |
+| **Open / Closed switch** | Closing the stall blocks new student orders. |
+| **Dashboard** | Campus calendar (holidays, exams, events) plus the stall's own order numbers. |
+| **Help & Support** | Report stall or facility problems (water, electricity, damage, pests...). |
 
-<details>
-<summary><h3>Vendors</h3></summary>
+### Admins
 
-| | Feature | What it does |
-| :-: | :-- | :-- |
-| | **Stall registration** | Register a stall (cafeteria, stall number, hours, phone) and wait for approval. Resubmit after a rejection. |
-| | **Orders** | Accept, prepare, mark ready, mark collected, or reject with a reason. A badge shows new orders. |
-| | **Menu** | Add, edit and remove items with prices. |
-| | **Open / Closed switch** | Closing the stall blocks new student orders. |
-| | **Dashboard** | Campus calendar (holidays, exams, events) plus the stall's own order numbers. |
-| | **Help & Support** | Report stall or facility problems (water, electricity, damage, pests...). |
-
-</details>
-
-<details>
-<summary><h3>Admins</h3></summary>
-
-| | Feature | What it does |
-| :-: | :-- | :-- |
-| | **Dashboard** | Donut charts for users, stall status, order status and feedback. |
-| | **Insights → Data** | Line charts over 7, 14 or 30 days, with report tables showing start, now and change. |
-| | **Insights → Posting** | Post holidays, exams, events and breaks to the calendar vendors see. |
-| | **Manage** | Approve or reject stalls (a reason is required). Search, suspend or reactivate accounts. |
-| | **Feedback** | Complaints grouped by category, filterable by sender and status. Mark resolved. |
-
-</details>
+| Feature | What it does |
+| :-- | :-- |
+| **Dashboard** | Donut charts for users, stall status, order status and feedback. |
+| **Insights → Data** | Line charts over 7, 14 or 30 days, with report tables showing start, now and change. |
+| **Insights → Posting** | Post holidays, exams, events and breaks to the calendar vendors see. |
+| **Manage** | Approve or reject stalls (a reason is required). Search, suspend or reactivate accounts. |
+| **Feedback** | Complaints grouped by category, filterable by sender and status. Mark resolved. |
 
 <p align="right"><a href="#makanpintar">Back to top</a></p>
 
@@ -171,10 +147,7 @@ Click a role to see what it can do.
 
 ## How it works
 
-<details open>
-<summary><b>Stall approval</b></summary>
-
-<br>
+### Stall approval
 
 ```mermaid
 stateDiagram-v2
@@ -187,12 +160,7 @@ stateDiagram-v2
     Suspended --> Approved: Admin reactivates (stall stays Closed)
 ```
 
-</details>
-
-<details>
-<summary><b>Order lifecycle</b></summary>
-
-<br>
+### Order lifecycle
 
 ```mermaid
 sequenceDiagram
@@ -215,12 +183,7 @@ sequenceDiagram
     Note over S,A: Students can cancel only until the stall accepts.
 ```
 
-</details>
-
-<details>
-<summary><b>Who goes where after sign-in</b></summary>
-
-<br>
+### Who goes where after sign-in
 
 ```mermaid
 flowchart LR
@@ -234,12 +197,7 @@ flowchart LR
 
 Opening another role's page redirects you to your own. Signed-out visitors always see onboarding first.
 
-</details>
-
-<details>
-<summary><b>Where the data lives</b></summary>
-
-<br>
+### Where the data lives
 
 | Storage | Holds | Scope |
 | :-- | :-- | :-- |
@@ -249,8 +207,6 @@ Opening another role's page redirects you to your own. Signed-out visitors alway
 Passwords are stored as salted PBKDF2 hashes (150,000 iterations) through the Web Crypto API.
 Tabs pick up each other's changes through `storage` events.
 
-</details>
-
 <p align="right"><a href="#makanpintar">Back to top</a></p>
 
 ---
@@ -258,11 +214,6 @@ Tabs pick up each other's changes through `storage` events.
 ## 5-minute demo
 
 Open two tabs and tick the steps off as you go.
-
-<details>
-<summary><b>▶ Show the full walkthrough</b></summary>
-
-<br>
 
 **Tab 1 = new vendor · Tab 2 = admin, then student**
 
@@ -281,8 +232,6 @@ Open two tabs and tick the steps off as you go.
 - [ ] **Tab 2:** Manage → Accounts → search "ani" → **Suspend** → Tab 1 is signed out
 
 The full checklist with expected results is in [`docs/demo-checklist.md`](docs/demo-checklist.md).
-
-</details>
 
 <p align="right"><a href="#makanpintar">Back to top</a></p>
 
@@ -316,11 +265,6 @@ for f in tests/*.js; do node "$f"; done
 </tr>
 </table>
 
-<details>
-<summary><b>What each test covers</b></summary>
-
-<br>
-
 | File | Covers |
 | :-- | :-- |
 | `auth-profile-test.js` | Profile updates in the auth store |
@@ -332,18 +276,11 @@ for f in tests/*.js; do node "$f"; done
 | `store-stall-test.js` | Stall fields, per-stall stats and the admin's last action |
 | `store-trends-test.js` | Stall status history, trend lines and the feedback store |
 
-</details>
-
 <p align="right"><a href="#makanpintar">Back to top</a></p>
 
 ---
 
 ## Project structure
-
-<details>
-<summary><b>Show the file tree</b></summary>
-
-<br>
 
 ```text
 FindMeal-/
@@ -375,19 +312,12 @@ FindMeal-/
 └── tests/                   # Headless Node tests
 ```
 
-</details>
-
-<details>
-<summary><b>Design notes</b></summary>
-
-<br>
+### Design notes
 
 - **Mobile-first** layout with a bottom navigation bar for every role.
 - **Brand green** `#00B14F`, the **Plus Jakarta Sans** font and **Material Symbols** icons.
 - One dropdown style everywhere: the role picker on sign-in is the model for every select.
 - Errors on the auth screens use an alert dialog with a suggested next step. Other forms show an inline banner.
-
-</details>
 
 <p align="right"><a href="#makanpintar">Back to top</a></p>
 
@@ -408,6 +338,6 @@ More detail is in [`docs/auth.md`](docs/auth.md).
 
 <br>
 
-Made for hungry students on campus
+Made for hungry students on campus.
 
 </div>
