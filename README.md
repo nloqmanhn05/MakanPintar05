@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🍛 MakanPintar
+# MakanPintar
 
 ### Eat well on a student budget.
 
@@ -17,19 +17,19 @@ A campus meal finder where **students** find cheap verified meals and order ahea
 
 <br>
 
-[**🚀 Quick start**](#-quick-start) ·
-[**🔑 Demo accounts**](#-demo-accounts) ·
-[**✨ Features**](#-features) ·
-[**🔄 How it works**](#-how-it-works) ·
-[**🎬 5-minute demo**](#-5-minute-demo) ·
-[**🧪 Tests**](#-tests) ·
-[**📁 Structure**](#-project-structure)
+[**Quick start**](#quick-start) ·
+[**Demo accounts**](#demo-accounts) ·
+[**Features**](#features) ·
+[**How it works**](#how-it-works) ·
+[**5-minute demo**](#5-minute-demo) ·
+[**Tests**](#tests) ·
+[**Structure**](#project-structure)
 
 </div>
 
 ---
 
-## 🚀 Quick start
+## Quick start
 
 No install and no build step: just serve the folder over **localhost**.
 
@@ -63,7 +63,7 @@ python -m http.server 8000
 Then open the URL that is printed (for Python: <http://localhost:8000>).
 
 <details>
-<summary><b>🧹 Start from a clean slate</b></summary>
+<summary><b>Start from a clean slate</b></summary>
 
 <br>
 
@@ -73,7 +73,7 @@ The demo accounts and the 30 days of demo data are recreated automatically.
 </details>
 
 <details>
-<summary><b>🪟 Try two roles at once</b></summary>
+<summary><b>Try two roles at once</b></summary>
 
 <br>
 
@@ -83,22 +83,22 @@ in the other: approve a stall as admin and watch the vendor's tabs unlock.
 
 </details>
 
-<p align="right"><a href="#-makanpintar">⬆ back to top</a></p>
+<p align="right"><a href="#makanpintar">Back to top</a></p>
 
 ---
 
-## 🔑 Demo accounts
+## Demo accounts
 
 These accounts are also available as one-tap buttons on the sign-in page.
 
 | Role | Email | Password | Lands on |
 | :-- | :-- | :-- | :-- |
-| 🎓 **Student** | `amir.hakim@student.upnm.edu.my` | `campus123` | `index.html` |
-| 🏪 **Vendor** | `vendor@makanpintar.my` | `vendor1234` | `vendor.html` |
-| 🛡️ **Admin** | `admin@makanpintar.my` | `admin1234` | `admin.html` |
+| **Student** | `amir.hakim@student.upnm.edu.my` | `campus123` | `index.html` |
+| **Vendor** | `vendor@makanpintar.my` | `vendor1234` | `vendor.html` |
+| **Admin** | `admin@makanpintar.my` | `admin1234` | `admin.html` |
 
 <details>
-<summary><b>👥 Extra demo vendors</b> (password <code>demo1234</code>)</summary>
+<summary><b>Extra demo vendors</b> (password <code>demo1234</code>)</summary>
 
 <br>
 
@@ -116,63 +116,63 @@ Their stalls are in different approval states, so the admin's Manage tab has som
 > [!NOTE]
 > Sign-up offers **Student** or **Vendor** only. Admin accounts exist only as seeded demo accounts.
 
-<p align="right"><a href="#-makanpintar">⬆ back to top</a></p>
+<p align="right"><a href="#makanpintar">Back to top</a></p>
 
 ---
 
-## ✨ Features
+## Features
 
 Click a role to see what it can do.
 
 <details open>
-<summary><h3>🎓 Students</h3></summary>
+<summary><h3>Students</h3></summary>
 
 | | Feature | What it does |
 | :-: | :-- | :-- |
-| 🧭 | **Explore** | Browse verified meals from approved, open stalls across campus cafeterias. |
-| 🔁 | **Price & Distance Swap** | Compare a meal with cheaper or closer alternatives before ordering. |
-| 🧾 | **Order Card** | Choose quantity and add-ons, see the total, and send the order to the stall. |
-| 📦 | **My Orders** | Follow each order live: waiting → accepted → preparing → ready → collected. Cancel before the stall accepts. |
-| 🏬 | **Campus Stalls** | See every stall per cafeteria, with open or closed status. |
-| 💬 | **Help & Feedback** | Report a problem to the admin by category (food quality, pricing, hygiene...). |
+| | **Explore** | Browse verified meals from approved, open stalls across campus cafeterias. |
+| | **Price & Distance Swap** | Compare a meal with cheaper or closer alternatives before ordering. |
+| | **Order Card** | Choose quantity and add-ons, see the total, and send the order to the stall. |
+| | **My Orders** | Follow each order live: waiting → accepted → preparing → ready → collected. Cancel before the stall accepts. |
+| | **Campus Stalls** | See every stall per cafeteria, with open or closed status. |
+| | **Help & Feedback** | Report a problem to the admin by category (food quality, pricing, hygiene...). |
 
 </details>
 
 <details>
-<summary><h3>🏪 Vendors</h3></summary>
+<summary><h3>Vendors</h3></summary>
 
 | | Feature | What it does |
 | :-: | :-- | :-- |
-| 📝 | **Stall registration** | Register a stall (cafeteria, stall number, hours, phone) and wait for approval. Resubmit after a rejection. |
-| 🔔 | **Orders** | Accept, prepare, mark ready, mark collected, or reject with a reason. A badge shows new orders. |
-| 🍽️ | **Menu** | Add, edit and remove items with prices. |
-| 🟢 | **Open / Closed switch** | Closing the stall blocks new student orders. |
-| 📅 | **Dashboard** | Campus calendar (holidays, exams, events) plus the stall's own order numbers. |
-| 🛠️ | **Help & Support** | Report stall or facility problems (water, electricity, damage, pests...). |
+| | **Stall registration** | Register a stall (cafeteria, stall number, hours, phone) and wait for approval. Resubmit after a rejection. |
+| | **Orders** | Accept, prepare, mark ready, mark collected, or reject with a reason. A badge shows new orders. |
+| | **Menu** | Add, edit and remove items with prices. |
+| | **Open / Closed switch** | Closing the stall blocks new student orders. |
+| | **Dashboard** | Campus calendar (holidays, exams, events) plus the stall's own order numbers. |
+| | **Help & Support** | Report stall or facility problems (water, electricity, damage, pests...). |
 
 </details>
 
 <details>
-<summary><h3>🛡️ Admins</h3></summary>
+<summary><h3>Admins</h3></summary>
 
 | | Feature | What it does |
 | :-: | :-- | :-- |
-| 🍩 | **Dashboard** | Donut charts for users, stall status, order status and feedback. |
-| 📈 | **Insights → Data** | Line charts over 7, 14 or 30 days, with report tables showing start, now and change. |
-| 🗓️ | **Insights → Posting** | Post holidays, exams, events and breaks to the calendar vendors see. |
-| ✅ | **Manage** | Approve or reject stalls (a reason is required). Search, suspend or reactivate accounts. |
-| 📣 | **Feedback** | Complaints grouped by category, filterable by sender and status. Mark resolved. |
+| | **Dashboard** | Donut charts for users, stall status, order status and feedback. |
+| | **Insights → Data** | Line charts over 7, 14 or 30 days, with report tables showing start, now and change. |
+| | **Insights → Posting** | Post holidays, exams, events and breaks to the calendar vendors see. |
+| | **Manage** | Approve or reject stalls (a reason is required). Search, suspend or reactivate accounts. |
+| | **Feedback** | Complaints grouped by category, filterable by sender and status. Mark resolved. |
 
 </details>
 
-<p align="right"><a href="#-makanpintar">⬆ back to top</a></p>
+<p align="right"><a href="#makanpintar">Back to top</a></p>
 
 ---
 
-## 🔄 How it works
+## How it works
 
 <details open>
-<summary><b>🏪 Stall approval</b></summary>
+<summary><b>Stall approval</b></summary>
 
 <br>
 
@@ -190,16 +190,16 @@ stateDiagram-v2
 </details>
 
 <details>
-<summary><b>🧾 Order lifecycle</b></summary>
+<summary><b>Order lifecycle</b></summary>
 
 <br>
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor S as 🎓 Student
+    actor S as Student
     participant A as MakanPintar
-    actor V as 🏪 Vendor
+    actor V as Vendor
     S->>A: Make order (meal, quantity, add-ons)
     A-->>V: New order badge
     alt Stall can make it
@@ -218,7 +218,7 @@ sequenceDiagram
 </details>
 
 <details>
-<summary><b>🧭 Who goes where after sign-in</b></summary>
+<summary><b>Who goes where after sign-in</b></summary>
 
 <br>
 
@@ -237,7 +237,7 @@ Opening another role's page redirects you to your own. Signed-out visitors alway
 </details>
 
 <details>
-<summary><b>💾 Where the data lives</b></summary>
+<summary><b>Where the data lives</b></summary>
 
 <br>
 
@@ -251,11 +251,11 @@ Tabs pick up each other's changes through `storage` events.
 
 </details>
 
-<p align="right"><a href="#-makanpintar">⬆ back to top</a></p>
+<p align="right"><a href="#makanpintar">Back to top</a></p>
 
 ---
 
-## 🎬 5-minute demo
+## 5-minute demo
 
 Open two tabs and tick the steps off as you go.
 
@@ -284,11 +284,11 @@ The full checklist with expected results is in [`docs/demo-checklist.md`](docs/d
 
 </details>
 
-<p align="right"><a href="#-makanpintar">⬆ back to top</a></p>
+<p align="right"><a href="#makanpintar">Back to top</a></p>
 
 ---
 
-## 🧪 Tests
+## Tests
 
 The tests are plain Node scripts with no dependencies. They load the browser modules with a fake
 `window` and `localStorage`.
@@ -317,7 +317,7 @@ for f in tests/*.js; do node "$f"; done
 </table>
 
 <details>
-<summary><b>📋 What each test covers</b></summary>
+<summary><b>What each test covers</b></summary>
 
 <br>
 
@@ -334,14 +334,14 @@ for f in tests/*.js; do node "$f"; done
 
 </details>
 
-<p align="right"><a href="#-makanpintar">⬆ back to top</a></p>
+<p align="right"><a href="#makanpintar">Back to top</a></p>
 
 ---
 
-## 📁 Project structure
+## Project structure
 
 <details>
-<summary><b>🗂️ Show the file tree</b></summary>
+<summary><b>Show the file tree</b></summary>
 
 <br>
 
@@ -378,7 +378,7 @@ FindMeal-/
 </details>
 
 <details>
-<summary><b>🎨 Design notes</b></summary>
+<summary><b>Design notes</b></summary>
 
 <br>
 
@@ -389,11 +389,11 @@ FindMeal-/
 
 </details>
 
-<p align="right"><a href="#-makanpintar">⬆ back to top</a></p>
+<p align="right"><a href="#makanpintar">Back to top</a></p>
 
 ---
 
-## ⚠️ Limitations
+## Limitations
 
 > [!WARNING]
 > **MakanPintar is a client-only prototype.** All data lives in your browser, so anyone with
@@ -408,6 +408,6 @@ More detail is in [`docs/auth.md`](docs/auth.md).
 
 <br>
 
-Made for hungry students on campus 🍽️
+Made for hungry students on campus
 
 </div>
