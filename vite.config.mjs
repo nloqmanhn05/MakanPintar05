@@ -31,6 +31,9 @@ function copyPlainScripts() {
 
 export default defineConfig({
   root: srcRoot,
+  // Relative asset paths, so the build works under a sub-path such as
+  // https://<user>.github.io/FindMeal-/ (GitHub Pages) as well as at a domain root.
+  base: './',
   plugins: [copyPlainScripts()],
   server: {
     port: 5173,
