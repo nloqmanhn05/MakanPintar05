@@ -1,5 +1,5 @@
 <div id="top" align="center">
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:008F3F,50:00B14F,100:26D07C&height=200&section=header&text=MealWise&fontSize=56&fontColor=ffffff&fontAlignY=38&desc=Eat%20well%20on%20a%20student%20budget.&descSize=20&descAlignY=62&animation=fadeIn" alt="MealWise Banner" width="100%" />
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:008F3F,50:00B14F,100:26D07C&height=200&section=header&text=MakanPintar&fontSize=56&fontColor=ffffff&fontAlignY=38&desc=Eat%20well%20on%20a%20student%20budget.&descSize=20&descAlignY=62&animation=fadeIn" alt="MakanPintar Banner" width="100%" />
 
 <p>
   <strong>A campus meal finder where students discover affordable verified meals, vendors run their stall from their phone, and admins keep the campus food scene honest.</strong>
@@ -112,8 +112,8 @@ Then visit **<http://localhost:8000>**.
 | Role | Email | Password | Entry Page |
 | :--- | :--- | :--- | :--- |
 | **Student** | `amir.hakim@student.upnm.edu.my` | `campus123` | `index.html` |
-| **Vendor** | `vendor@mealwise.my` | `vendor1234` | `vendor.html` |
-| **Admin** | `admin@mealwise.my` | `admin1234` | `admin.html` |
+| **Vendor** | `vendor@makanpintar.my` | `vendor1234` | `vendor.html` |
+| **Admin** | `admin@makanpintar.my` | `admin1234` | `admin.html` |
 
 <details>
 <summary><strong>🏪 Extra seeded vendor accounts (for testing approvals & stall states)</strong></summary>
@@ -122,10 +122,10 @@ All extra vendor accounts share the password **`demo1234`**. Their stalls are se
 
 | Vendor Name | Email |
 | :--- | :--- |
-| Kak Ani | `ani.vendor@mealwise.my` |
-| Abang Rahman | `rahman.vendor@mealwise.my` |
-| Pak Chong | `chong.vendor@mealwise.my` |
-| Mak Limah | `limah.vendor@mealwise.my` |
+| Kak Ani | `ani.vendor@makanpintar.my` |
+| Abang Rahman | `rahman.vendor@makanpintar.my` |
+| Pak Chong | `chong.vendor@makanpintar.my` |
+| Mak Limah | `limah.vendor@makanpintar.my` |
 
 > [!NOTE]
 > Self-registration (`signup.html`) is available for **Student** and **Vendor** roles only. Admin accounts are seeded exclusively as demo accounts.
@@ -223,7 +223,7 @@ stateDiagram-v2
 sequenceDiagram
     autonumber
     actor S as Student
-    participant A as MealWise
+    participant A as MakanPintar
     actor V as Vendor
     S->>A: Place order (meal, qty, add-ons)
     A-->>V: New order badge
@@ -254,7 +254,7 @@ Open **two browser tabs** side-by-side and check off each step as you go!
 ### Phase 1 — Stall Registration & Approval
 - [ ] **Tab 1 (Vendor):** Sign up as *Ani Rahman* (`ani@vendor.my`, role **Vendor**, password `password1`).
 - [ ] **Tab 1 (Vendor):** Register *Nasi Lemak Kak Ani* at **Cafe Lestari**, stall `03` → status shows *"Waiting for admin approval"*.
-- [ ] **Tab 2 (Admin):** Sign in as **Admin** (`admin@mealwise.my`). Notice the **Manage** badge shows `1`.
+- [ ] **Tab 2 (Admin):** Sign in as **Admin** (`admin@makanpintar.my`). Notice the **Manage** badge shows `1`.
 - [ ] **Tab 2 (Admin):** Go to **Manage → Approvals → Reject** with reason `"Stall number not found"`.
 - [ ] **Tab 1 (Vendor):** Watch the rejection reason appear live. Update stall number to `04` and click **Resubmit**.
 - [ ] **Tab 2 (Admin):** Click **Approve** → Tab 1 shows *"Your stall was approved!"* and unlocks all vendor tabs.
@@ -354,7 +354,7 @@ FindMeal-/
 ## ⚠️ Limitations
 
 > [!WARNING]
-> **MealWise is a client-only prototype.** All data is stored in the browser (`localStorage` / `sessionStorage`), so anyone with DevTools can inspect or edit it. Intended for coursework and demos rather than production use.
+> **MakanPintar is a client-only prototype.** All data is stored in the browser (`localStorage` / `sessionStorage`), so anyone with DevTools can inspect or edit it. Intended for coursework and demos rather than production use.
 
 - **Simulated password reset:** No emails are sent; the 6-digit verification code is displayed on screen.
 - **Single-device data:** Clearing browser site data resets everything back to the seeded demo state.
@@ -363,5 +363,5 @@ For more details, see [`docs/auth.md`](docs/auth.md).
 
 <div align="center">
   <br />
-  <sub>Built for hungry students on campus • MealWise</sub>
+  <sub>Built for hungry students on campus • MakanPintar</sub>
 </div>
