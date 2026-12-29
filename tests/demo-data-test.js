@@ -18,7 +18,7 @@ global.localStorage = makeStorage();
 global.sessionStorage = makeStorage();
 
 function load(file) {
-  (0, eval)(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'));
+  (0, eval)(fs.readFileSync(path.join(__dirname, '..', 'src', file), 'utf8'));
 }
 
 const read = (key) => JSON.parse(localStorage.getItem(key) || '[]');
@@ -43,7 +43,7 @@ const read = (key) => JSON.parse(localStorage.getItem(key) || '[]');
   assert.strictEqual(users.length, 3 + Auth.DEMO_EXTRA_ACCOUNTS.length, 'demo people were added');
   const zul = Auth.findUser('zul.hamid@student.upnm.edu.my');
   assert.strictEqual(Auth.statusOf(zul), 'suspended', 'one student is suspended');
-  assert(await Auth.verifyPassword(Auth.findUser('ani.vendor@makanpintar.my'), Auth.DEMO_EXTRA_PASSWORD), 'demo password works');
+  assert(await Auth.verifyPassword(Auth.findUser('ani.vendor@mealwise.my'), Auth.DEMO_EXTRA_PASSWORD), 'demo password works');
   console.log('PASS demo accounts');
 
   /* ---------- seeded and repeatable ---------- */

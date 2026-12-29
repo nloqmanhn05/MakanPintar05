@@ -4,7 +4,7 @@ const path = require('path');
 const assert = require('assert');
 
 global.window = global;
-(0, eval)(fs.readFileSync(path.join(__dirname, '../js/admin/feedback-filter.js'), 'utf8'));
+(0, eval)(fs.readFileSync(path.join(__dirname, '../src/js/admin/feedback-filter.js'), 'utf8'));
 const F = window.FeedbackFilter;
 
 const mk = (id, role, status, name, email, message) => ({
@@ -13,7 +13,7 @@ const mk = (id, role, status, name, email, message) => ({
 const list = [
   mk('1', 'Student', 'open', 'Amir Hakim', 'amir@student.edu', 'The Nasi Lemak rice was cold'),
   mk('2', 'Student', 'resolved', 'Nur Aina', 'aina@student.edu', 'Cost is too high'),
-  mk('3', 'Vendor', 'open', 'Siti Aminah', 'vendor@makanpintar.my', 'Payment did not arrive'),
+  mk('3', 'Vendor', 'open', 'Siti Aminah', 'vendor@mealwise.my', 'Payment did not arrive'),
   mk('4', 'Vendor', 'resolved', 'Lim Wei', 'lim@stall.my', 'App crashed on RICE order'),
   mk('5', 'Student', 'open', 'Zul', 'zul@student.edu', 'Hygiene problem')
 ];

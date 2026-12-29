@@ -5,7 +5,7 @@ const path = require('path');
 const assert = require('assert');
 
 global.window = global;
-(0, eval)(fs.readFileSync(path.join(__dirname, '..', 'js/core/calendar.js'), 'utf8'));
+(0, eval)(fs.readFileSync(path.join(__dirname, '..', 'src/js/core/calendar.js'), 'utf8'));
 const C = window.MakanCalendar;
 
 /* ---------- grid ---------- */

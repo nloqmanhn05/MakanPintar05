@@ -18,7 +18,7 @@ global.sessionStorage = makeStorage();
 
 function load(file) {
   // Indirect eval so top-level IIFEs run in global scope.
-  (0, eval)(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'));
+  (0, eval)(fs.readFileSync(path.join(__dirname, '..', 'src', file), 'utf8'));
 }
 
 (async () => {
@@ -90,14 +90,14 @@ function load(file) {
   console.log('PASS statsForStall');
 
   // Admin last action.
-  assert.strictEqual(S.getLastAdminAction('admin@makanpintar.my'), null);
-  S.recordAdminAction('Admin@MakanPintar.my', 'Approved stall: A');
-  const a1 = S.getLastAdminAction('admin@makanpintar.my');
+  assert.strictEqual(S.getLastAdminAction('admin@mealwise.my'), null);
+  S.recordAdminAction('Admin@MealWise.my', 'Approved stall: A');
+  const a1 = S.getLastAdminAction('admin@mealwise.my');
   assert(a1 && a1.text === 'Approved stall: A' && typeof a1.at === 'number');
-  S.recordAdminAction('admin@makanpintar.my', 'Rejected stall: B');
-  assert.strictEqual(S.getLastAdminAction('admin@makanpintar.my').text, 'Rejected stall: B');
+  S.recordAdminAction('admin@mealwise.my', 'Rejected stall: B');
+  assert.strictEqual(S.getLastAdminAction('admin@mealwise.my').text, 'Rejected stall: B');
   assert.strictEqual(S.getLastAdminAction('other@x.my'), null);
-  assert.strictEqual(S.recordAdminAction('admin@makanpintar.my', '   '), null);
+  assert.strictEqual(S.recordAdminAction('admin@mealwise.my', '   '), null);
   assert(S.KEYS.includes('mp_admin_last_action'));
   console.log('PASS admin last action');
 })().catch((e) => { console.error('FAIL', e); process.exit(1); });

@@ -6,7 +6,7 @@ const path = require('path');
 const assert = require('assert');
 
 global.window = global;
-const root = path.join(__dirname, '..');
+const root = path.join(__dirname, '..', 'src');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 (0, eval)(read('js/core/gate.js'));
 (0, eval)(read('js/pages/welcome.js')); // no MakanApp here, so only the pure helper loads

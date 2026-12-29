@@ -1,0 +1,19 @@
+{
+  "name": "mealwise",
+  "version": "1.0.0",
+  "description": "Campus meal finder for students, vendors and admins. Client-only prototype.",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node tests/run-all.js"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "devDependencies": {
+    "vite": "^7.0.0"
+  }
+}

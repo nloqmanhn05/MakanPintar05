@@ -15,8 +15,8 @@ Demo accounts (also one-tap buttons on the sign-in page):
 | Role | Email | Password |
 | --- | --- | --- |
 | Student | `amir.hakim@student.upnm.edu.my` | `campus123` |
-| Vendor | `vendor@makanpintar.my` | `vendor1234` |
-| Admin | `admin@makanpintar.my` | `admin1234` |
+| Vendor | `vendor@mealwise.my` | `vendor1234` |
+| Admin | `admin@mealwise.my` | `admin1234` |
 
 ## The story
 
