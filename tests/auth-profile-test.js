@@ -15,7 +15,7 @@ global.window = global;
 global.localStorage = makeStorage();
 global.sessionStorage = makeStorage();
 
-eval(fs.readFileSync(path.join(__dirname, '../src/js/core/auth-store.js'), 'utf8'));
+eval(fs.readFileSync(path.join(__dirname, '../js/core/auth-store.js'), 'utf8'));
 const A = window.MakanAuth;
 
 (async () => {

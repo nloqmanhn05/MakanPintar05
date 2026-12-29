@@ -18,7 +18,7 @@ global.localStorage = makeStorage();
 global.sessionStorage = makeStorage();
 
 function load(file) {
-  (0, eval)(fs.readFileSync(path.join(__dirname, '..', 'src', file), 'utf8'));
+  (0, eval)(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'));
 }
 
 (async () => {

@@ -63,7 +63,7 @@ npm install
 npm run dev
 ```
 
-Open **<http://localhost:5173>** in your browser. Edits to `src/` reload automatically.
+Open **<http://localhost:5173>** in your browser. Edits reload automatically.
 
 > [!IMPORTANT]
 > Opening HTML files directly via `file://` will **not** work. Passwords are hashed using the **Web Crypto API** (`PBKDF2`), which browsers restrict to secure contexts (`https://` or `localhost`).
@@ -76,16 +76,16 @@ Open **<http://localhost:5173>** in your browser. Edits to `src/` reload automat
 | Command | Action | Port |
 | :--- | :--- | :--- |
 | `npm run dev` | Start Vite dev server with live reload | `5173` |
-| `npm run build` | Bundle CSS & copy `src/js/` into `dist/` | — |
+| `npm run build` | Bundle CSS & copy `js/` into `dist/` | — |
 | `npm run preview` | Preview the production `dist/` build locally | `4173` |
 | `npm test` | Run all `*-test.js` suites in `tests/` | — |
 
 ### Without Node (Python static server)
 
-If you only want to serve `src/` over `localhost`:
+If you only want to serve the app over `localhost`:
 
 ```bash
-python -m http.server 8000 --directory src
+python -m http.server 8000
 ```
 
 Then visit **<http://localhost:8000>**.
@@ -278,10 +278,10 @@ Open **two browser tabs** side-by-side and check off each step as you go!
 
 | Layer | Choice | Details |
 | :--- | :--- | :--- |
-| **Markup** | HTML5 | Dedicated page per role plus standalone auth pages under `src/`. |
-| **Styling** | CSS3 | Plain stylesheets with shared design tokens in `src/css/base.css`. |
+| **Markup** | HTML5 | Dedicated page per role plus standalone auth pages at the repo root. |
+| **Styling** | CSS3 | Plain stylesheets with shared design tokens in `css/base.css`. |
 | **Logic** | Vanilla JS | Classic `<script>` modules sharing state via `window` (no framework). |
-| **Dev & Build** | [Vite 7](https://vite.dev) | Serves `src/` with live reload; copies `src/js/` into `dist/` on build. |
+| **Dev & Build** | [Vite 7](https://vite.dev) | Serves the repo root with live reload; copies `js/` into `dist/` on build. |
 | **Security** | Web Crypto API | Salted PBKDF2 password hashes (`150,000` iterations). |
 | **Fonts & Icons** | Google Fonts | Plus Jakarta Sans & Material Symbols. |
 
@@ -327,23 +327,23 @@ All tests are dependency-free Node scripts that load the browser modules with a 
 ## 📁 Project Structure
 
 ```text
-FindMeal-/
+MealWise/
+├── .nojekyll                 # Serve static files directly on GitHub Pages (branch main)
 ├── package.json              # npm scripts and dev dependencies
-├── vite.config.mjs           # Vite: src/ as web root, copies src/js/ on build
+├── vite.config.mjs           # Vite: repo root as web root, copies js/ on build
 │
-├── src/
-│   ├── index.html            # Student app (Explore, Swap, Order, My Orders, Profile)
-│   ├── vendor.html           # Vendor app (Orders, Menu, Stall, Profile)
-│   ├── vendor-dashboard.html # Vendor calendar & analytics
-│   ├── admin.html            # Admin app (Dashboard, Insights, Manage, Feedback, Profile)
-│   ├── signin.html · signup.html · forgot-password.html · reset-password.html
-│   │
-│   ├── css/                  # Design tokens (base.css) + per-page stylesheets
-│   └── js/
-│       ├── core/             # auth-store, store, demo-data, shell, dropdown, calendar, charts, gate
-│       ├── pages/            # Student views & auth screens
-│       ├── vendor/           # Vendor tabs
-│       └── admin/            # Admin tabs
+├── index.html                # Student app (Explore, Swap, Order, My Orders, Profile)
+├── vendor.html               # Vendor app (Orders, Menu, Stall, Profile)
+├── vendor-dashboard.html     # Vendor calendar & analytics
+├── admin.html                # Admin app (Dashboard, Insights, Manage, Feedback, Profile)
+├── signin.html · signup.html · forgot-password.html · reset-password.html
+│
+├── css/                      # Design tokens (base.css) + per-page stylesheets
+├── js/
+│   ├── core/                 # auth-store, store, demo-data, shell, dropdown, calendar, charts, gate
+│   ├── pages/                # Student views & auth screens
+│   ├── vendor/               # Vendor tabs
+│   └── admin/                # Admin tabs
 │
 ├── docs/                     # Auth, calendar, loading indicator & demo notes
 └── tests/                    # Headless Node test suite (run-all.js)

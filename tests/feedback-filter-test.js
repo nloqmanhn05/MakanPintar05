@@ -4,7 +4,7 @@ const path = require('path');
 const assert = require('assert');
 
 global.window = global;
-(0, eval)(fs.readFileSync(path.join(__dirname, '../src/js/admin/feedback-filter.js'), 'utf8'));
+(0, eval)(fs.readFileSync(path.join(__dirname, '../js/admin/feedback-filter.js'), 'utf8'));
 const F = window.FeedbackFilter;
 
 const mk = (id, role, status, name, email, message) => ({

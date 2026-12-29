@@ -7,13 +7,12 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
-const srcRoot = path.resolve(projectRoot, 'src');
 
-// Every .html file in src/ is a page of the app.
+// Every .html file in the project root is a page of the app.
 const pages = Object.fromEntries(
-  fs.readdirSync(srcRoot)
+  fs.readdirSync(projectRoot)
     .filter((f) => f.endsWith('.html'))
-    .map((f) => [path.basename(f, '.html'), path.resolve(srcRoot, f)])
+    .map((f) => [path.basename(f, '.html'), path.resolve(projectRoot, f)])
 );
 
 function copyPlainScripts() {
@@ -24,15 +23,15 @@ function copyPlainScripts() {
       outDir = path.resolve(config.root, config.build.outDir);
     },
     closeBundle() {
-      fs.cpSync(path.join(srcRoot, 'js'), path.join(outDir, 'js'), { recursive: true });
+      fs.cpSync(path.join(projectRoot, 'js'), path.join(outDir, 'js'), { recursive: true });
     }
   };
 }
 
 export default defineConfig({
-  root: srcRoot,
+  root: projectRoot,
   // Relative asset paths, so the build works under a sub-path such as
-  // https://<user>.github.io/FindMeal-/ (GitHub Pages) as well as at a domain root.
+  // https://<user>.github.io/MealWise/ (GitHub Pages) as well as at a domain root.
   base: './',
   plugins: [copyPlainScripts()],
   server: {

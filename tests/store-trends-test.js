@@ -19,7 +19,7 @@ global.sessionStorage = makeStorage();
 
 function load(file) {
   // Indirect eval so top-level IIFEs run in global scope.
-  (0, eval)(fs.readFileSync(path.join(__dirname, '..', 'src', file), 'utf8'));
+  (0, eval)(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'));
 }
 
 const DAY = 86400000;
