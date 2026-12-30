@@ -1,5 +1,5 @@
 <div id="top" align="center">
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:008F3F,50:00B14F,100:26D07C&height=200&section=header&text=MakanPintar&fontSize=56&fontColor=ffffff&fontAlignY=38&desc=Eat%20well%20on%20a%20student%20budget.&descSize=20&descAlignY=62&animation=fadeIn" alt="MealWise Banner" width="100%" />
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:008F3F,50:00B14F,100:26D07C&height=200&section=header&text=MealWise&fontSize=56&fontColor=ffffff&fontAlignY=38&desc=Eat%20well%20on%20a%20student%20budget.&descSize=20&descAlignY=62&animation=fadeIn" alt="MealWise Banner" width="100%" />
 
 <p>
   <strong>A campus meal finder where students discover affordable verified meals, vendors run their stall from their phone, and admins keep the campus food scene honest.</strong>
